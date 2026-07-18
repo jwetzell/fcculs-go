@@ -1,0 +1,68 @@
+package uls
+
+import (
+	"database/sql"
+	"fmt"
+	"strconv"
+)
+
+type AMRecord struct {
+	RecordType               string
+	UniqueSystemIdentifier   int
+	ULSFileNum               sql.NullString
+	EBFNumber                sql.NullString
+	Callsign                 sql.NullString
+	OperatorClass            sql.NullString
+	GroupCode                sql.NullString
+	RegionCode               sql.NullInt32
+	TrusteeCallsign          sql.NullString
+	TrusteeIndicator         sql.NullString
+	PhysicianCertification   sql.NullString
+	VESignature              sql.NullString
+	SystematicCallsignChange sql.NullString
+	VanityCallsignChange     sql.NullString
+	VanityRelationship       sql.NullString
+	PreviousCallsign         sql.NullString
+	PreviousOperatorClass    sql.NullString
+	TrusteeName              sql.NullString
+}
+
+func (r *AMRecord) FromFields(fields []string) error {
+	if len(fields) < 18 {
+		return fmt.Errorf("expected 18 fields, got %d", len(fields))
+	}
+
+	if fields[0] != "AM" {
+		return fmt.Errorf("expected record type AM, got %s", fields[0])
+	}
+
+	r.RecordType = fields[0]
+	var err error
+	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	if err != nil {
+		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
+	}
+
+	r.ULSFileNum = fieldToString(fields[2])
+	r.EBFNumber = fieldToString(fields[3])
+	r.Callsign = fieldToString(fields[4])
+	r.OperatorClass = fieldToString(fields[5])
+	r.GroupCode = fieldToString(fields[6])
+
+	r.RegionCode, err = fieldToInt32(fields[7])
+	if err != nil {
+		return fmt.Errorf("invalid RegionCode: %v", err)
+	}
+
+	r.TrusteeCallsign = fieldToString(fields[8])
+	r.TrusteeIndicator = fieldToString(fields[9])
+	r.PhysicianCertification = fieldToString(fields[10])
+	r.VESignature = fieldToString(fields[11])
+	r.SystematicCallsignChange = fieldToString(fields[12])
+	r.VanityCallsignChange = fieldToString(fields[13])
+	r.VanityRelationship = fieldToString(fields[14])
+	r.PreviousCallsign = fieldToString(fields[15])
+	r.PreviousOperatorClass = fieldToString(fields[16])
+	r.TrusteeName = fieldToString(fields[17])
+	return nil
+}
