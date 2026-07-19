@@ -1,6 +1,15 @@
 package uls
 
-var AMTableDDL = `
+type TableInfo struct {
+	TableName      string
+	CreateTableDDL string
+	Indexes        []string
+}
+
+var TableData = map[string]TableInfo{
+	"AM": {
+		TableName: "PUBACC_AM",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_AM
 (
     record_type               	TEXT NOT NULL,
@@ -21,9 +30,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_AM
     previous_callsign         	TEXT,
     previous_operator_class   	TEXT,
     trustee_name              	TEXT
-)`
+)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
 
-var COTableDDL = `
+	"CO": {
+		TableName: "PUBACC_CO",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_CO
 (
     record_type               TEXT NOT NULL,
@@ -34,9 +47,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_CO
     description               TEXT,
     status_code				  TEXT,
     status_date				  TEXT
-)`
+)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
 
-var ENTableDDL = `
+	"EN": {
+		TableName: "PUBACC_EN",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_EN
 (
       record_type               TEXT NOT NULL,
@@ -69,9 +86,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_EN
       lic_category_code         TEXT,
       linked_license_id         INTEGER,
       linked_callsign           TEXT
-)`
+)`,
+		Indexes: []string{"unique_system_identifier", "call_sign", "entity_name"},
+	},
 
-var HDTableDDL = `
+	"HD": {
+		TableName: "PUBACC_HD",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_HD
 (
     record_type               		TEXT NOT NULL,
@@ -133,9 +154,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_HD
     transition_plan_cert_900    	TEXT,
     return_spectrum_cert_900  		TEXT,
     payment_cert_900        		TEXT
-)`
+		)`,
+		Indexes: []string{"unique_system_identifier", "call_sign", "grant_date", "expired_date", "license_status"},
+	},
 
-var HSTableDDL = `
+	"HS": {
+		TableName: "PUBACC_HS",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_HS
 (
       record_type               TEXT NOT NULL,
@@ -144,9 +169,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_HS
       callsign                  TEXT,
       log_date                  TEXT,
       code                      TEXT
-)`
+)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
 
-var LATableDDL = `
+	"LA": {
+		TableName: "PUBACC_LA",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_LA
 (
     record_type               TEXT NOT NULL,
@@ -157,9 +186,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_LA
     attachment_date           TEXT,
     attachment_filename       TEXT,
     action_performed          TEXT
-)`
+		)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
 
-var SCTableDDL = `
+	"SC": {
+		TableName: "PUBACC_SC",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_SC
 (
     record_type                 TEXT NOT NULL,
@@ -171,9 +204,13 @@ CREATE TABLE IF NOT EXISTS PUBACC_SC
     special_condition_code      INTEGER,
 	status_code		            TEXT,
 	status_date		            TEXT
-)`
+		)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
 
-var SFTableDDL = `
+	"SF": {
+		TableName: "PUBACC_SF",
+		CreateTableDDL: `
 CREATE TABLE IF NOT EXISTS PUBACC_SF
 (
     record_type                 TEXT,
@@ -187,4 +224,7 @@ CREATE TABLE IF NOT EXISTS PUBACC_SF
     lic_freeform_condition      TEXT,
 	status_code		            TEXT,
 	status_date		            TEXT
-)`
+		)`,
+		Indexes: []string{"unique_system_identifier", "callsign"},
+	},
+}

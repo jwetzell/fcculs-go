@@ -85,7 +85,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 			switch table {
 			case "AM":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.AMTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -105,7 +105,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "CO":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.COTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -125,7 +125,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "EN":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.ENTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -145,7 +145,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "HD":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.HDTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -165,7 +165,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "HS":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.HSTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -185,7 +185,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "LA":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.LATableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -205,7 +205,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "SC":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.SCTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -225,7 +225,7 @@ func processULS(ctx context.Context, ulsFile string) error {
 				}
 			case "SF":
 				if len(records) > 0 {
-					err := ensureTable(ctx, tx, uls.SFTableDDL)
+					err := ensureTable(ctx, tx, table)
 					if err != nil {
 						return err
 					}
@@ -246,6 +246,11 @@ func processULS(ctx context.Context, ulsFile string) error {
 			default:
 				fmt.Printf("No processing implemented for table %s\n", table)
 			}
+			err = createIndexes(ctx, tx, table)
+			if err != nil {
+				tx.Rollback()
+				return fmt.Errorf("error creating indexes for table %s: %w", table, err)
+			}
 			err = tx.Commit()
 			if err != nil {
 				return fmt.Errorf("commit tx error: %w", err)
@@ -255,11 +260,30 @@ func processULS(ctx context.Context, ulsFile string) error {
 	return nil
 }
 
-func ensureTable(ctx context.Context, tx *sql.Tx, ddl string) error {
-	// Check if the table exists
-	_, err := tx.ExecContext(ctx, ddl)
+func ensureTable(ctx context.Context, tx *sql.Tx, table string) error {
+	tableData, ok := uls.TableData[table]
+	if !ok {
+		return fmt.Errorf("no DDL found for table: %s", table)
+	}
+	_, err := tx.ExecContext(ctx, tableData.CreateTableDDL)
 	if err != nil {
 		return fmt.Errorf("error creating: %w", err)
+	}
+	return nil
+}
+
+func createIndexes(ctx context.Context, tx *sql.Tx, table string) error {
+	tableData, ok := uls.TableData[table]
+	if !ok {
+		return nil
+	}
+	for _, index := range tableData.Indexes {
+		indexName := fmt.Sprintf("idx_%s_%s", table, index)
+		createIndexSQL := fmt.Sprintf("CREATE INDEX IF NOT EXISTS %s ON %s (%s)", indexName, tableData.TableName, index)
+		_, err := tx.ExecContext(ctx, createIndexSQL)
+		if err != nil {
+			return fmt.Errorf("error creating index: %w", err)
+		}
 	}
 	return nil
 }
