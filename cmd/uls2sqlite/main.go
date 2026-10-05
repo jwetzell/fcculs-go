@@ -89,17 +89,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var amRecord uls.AMRecord
 						err := amRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing AM record: %w", err)
+							return fmt.Errorf("error processing AM record #%d: %w", recordIndex, err)
 						}
 						err = insertAMRecord(ctx, tx, &amRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting AM record: %w", err)
+							return fmt.Errorf("error inserting AM record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -109,17 +109,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var coRecord uls.CORecord
 						err := coRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing CO record: %w", err)
+							return fmt.Errorf("error processing CO record #%d: %w", recordIndex, err)
 						}
 						err = insertCORecord(ctx, tx, &coRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting CO record: %w", err)
+							return fmt.Errorf("error inserting CO record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -129,17 +129,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var enRecord uls.ENRecord
 						err := enRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing EN record: %w", err)
+							return fmt.Errorf("error processing EN record #%d: %w", recordIndex, err)
 						}
 						err = insertENRecord(ctx, tx, &enRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting EN record: %w", err)
+							return fmt.Errorf("error inserting EN record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -149,17 +149,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var hdRecord uls.HDRecord
 						err := hdRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing HD record: %w", err)
+							return fmt.Errorf("error processing HD record #%d - %s: %w", recordIndex, record, err)
 						}
 						err = insertHDRecord(ctx, tx, &hdRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting HD record: %w", err)
+							return fmt.Errorf("error inserting HD record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -169,17 +169,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var hsRecord uls.HSRecord
 						err := hsRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing HS record: %w", err)
+							return fmt.Errorf("error processing HS record #%d: %w", recordIndex, err)
 						}
 						err = insertHSRecord(ctx, tx, &hsRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting HS record: %w", err)
+							return fmt.Errorf("error inserting HS record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -189,17 +189,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var laRecord uls.LARecord
 						err := laRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing LA record: %w", err)
+							return fmt.Errorf("error processing LA record #%d: %w", recordIndex, err)
 						}
 						err = insertLARecord(ctx, tx, &laRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting LA record: %w", err)
+							return fmt.Errorf("error inserting LA record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -209,17 +209,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var scRecord uls.SCRecord
 						err := scRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing SC record: %w", err)
+							return fmt.Errorf("error processing SC record #%d: %w", recordIndex, err)
 						}
 						err = insertSCRecord(ctx, tx, &scRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting SC record: %w", err)
+							return fmt.Errorf("error inserting SC record #%d: %w", recordIndex, err)
 						}
 					}
 				}
@@ -229,17 +229,17 @@ func processULS(ctx context.Context, ulsFile string) error {
 					if err != nil {
 						return err
 					}
-					for _, record := range records {
+					for recordIndex, record := range records {
 						var sfRecord uls.SFRecord
 						err := sfRecord.FromFields(record)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error processing SF record: %w", err)
+							return fmt.Errorf("error processing SF record #%d: %w", recordIndex, err)
 						}
 						err = insertSFRecord(ctx, tx, &sfRecord)
 						if err != nil {
 							tx.Rollback()
-							return fmt.Errorf("error inserting SF record: %w", err)
+							return fmt.Errorf("error inserting SF record #%d: %w", recordIndex, err)
 						}
 					}
 				}
