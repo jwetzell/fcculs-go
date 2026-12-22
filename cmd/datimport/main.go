@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"database/sql"
 	"flag"
@@ -53,45 +54,12 @@ func main() {
 
 	tableCode := strings.TrimSuffix(path.Base(datPath), ".dat")
 
-	fieldCount := 0
-
-	switch tableCode {
-	case "AD":
-		fieldCount = uls.ADFieldCount
-	case "AM":
-		fieldCount = uls.AMFieldCount
-	case "AT":
-		slog.Error("AT table parsing requires special handling")
-		return
-	case "CO":
-		fieldCount = uls.COFieldCount
-	case "EN":
-		fieldCount = uls.ENFieldCount
-	case "HD":
-		fieldCount = uls.HDFieldCount
-	case "HS":
-		fieldCount = uls.HSFieldCount
-	case "LA":
-		fieldCount = uls.LAFieldCount
-	case "SC":
-		fieldCount = uls.SCFieldCount
-	case "SF":
-		fieldCount = uls.SFFieldCount
-	case "VC":
-		fieldCount = uls.VCFieldCount
-	default:
-		slog.Error("unknown table code", "table", tableCode)
-		return
-	}
-
 	datFile, err := os.Open(datPath)
 	if err != nil {
 		slog.Error("failed to open dat file", "err", err)
 		return
 	}
 	defer datFile.Close()
-
-	recordReader := uls.NewDATRecordReader(tableCode, fieldCount, datFile)
 
 	tableSQLInfo, ok := uls.TableData[tableCode]
 	if !ok {
@@ -129,32 +97,20 @@ func main() {
 		return
 	}
 
-	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", fieldCount), ","))
-	stmt, err := tx.Prepare(insertSQL)
-	if err != nil {
-		slog.Error("failed to prepare statement", "err", err)
-		return
-	}
-	defer stmt.Close()
-
 	recordCount := 0
-	for {
-		fields, err := recordReader.Read()
+	// TODO(jwetzell): do this better
+	if tableCode != "AT" {
+		recordCount, err = insertStandardDATFile(ctx, datFile, dbTable, tx, tableCode)
 		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			slog.Error("failed to read record", "err", err)
+			slog.Error("failed to insert DAT file", "err", err)
 			return
 		}
-		_, err = stmt.ExecContext(ctx, fieldsToArgs(fields)...)
+	} else {
+		recordCount, err = insertATFile(ctx, datFile, dbTable, tx)
 		if err != nil {
-			tx.Rollback()
-			slog.Error("failed to insert record", "err", err)
+			slog.Error("failed to insert AT file", "err", err)
 			return
 		}
-		slog.Debug("read record", "fields", fields)
-		recordCount++
 	}
 
 	err = tx.Commit()
@@ -193,4 +149,108 @@ func fieldsToArgs(record []string) []interface{} {
 		args[i] = v
 	}
 	return args
+}
+
+func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, tableCode string) (int, error) {
+	recordCount := 0
+	fieldCount := 0
+
+	switch tableCode {
+	case "AD":
+		fieldCount = uls.ADFieldCount
+	case "AM":
+		fieldCount = uls.AMFieldCount
+	case "CO":
+		fieldCount = uls.COFieldCount
+	case "EN":
+		fieldCount = uls.ENFieldCount
+	case "HD":
+		fieldCount = uls.HDFieldCount
+	case "HS":
+		fieldCount = uls.HSFieldCount
+	case "LA":
+		fieldCount = uls.LAFieldCount
+	case "SC":
+		fieldCount = uls.SCFieldCount
+	case "SF":
+		fieldCount = uls.SFFieldCount
+	case "VC":
+		fieldCount = uls.VCFieldCount
+	default:
+		return 0, fmt.Errorf("unknown table code: %s", tableCode)
+	}
+
+	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", fieldCount), ","))
+	stmt, err := tx.Prepare(insertSQL)
+	if err != nil {
+		return 0, fmt.Errorf("failed to prepare statement: %w", err)
+	}
+	defer stmt.Close()
+
+	recordReader := uls.NewDATRecordReader(tableCode, fieldCount, datFile)
+
+	for {
+		fields, err := recordReader.Read()
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return 0, fmt.Errorf("failed to read record: %w", err)
+		}
+		_, err = stmt.ExecContext(ctx, fieldsToArgs(fields)...)
+		if err != nil {
+			tx.Rollback()
+			return 0, fmt.Errorf("failed to insert record: %w", err)
+		}
+		recordCount++
+	}
+
+	return recordCount, nil
+}
+
+func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
+	recordCount := 0
+	reader := bufio.NewReader(datFile)
+	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.ATFieldCount), ","))
+	stmt, err := tx.Prepare(insertSQL)
+	if err != nil {
+		return 0, fmt.Errorf("failed to prepare statement: %w", err)
+	}
+	defer stmt.Close()
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return recordCount, fmt.Errorf("failed to read line: %w", err)
+		}
+		parts := strings.Split(strings.TrimSuffix(line, "\r"), "|")
+
+		fields := make([]interface{}, uls.ATFieldCount)
+
+		fields[0] = parts[0]
+		fields[1] = parts[1]
+		fields[2] = parts[2]
+		fields[3] = parts[3]
+		fields[4] = parts[4]
+		if len(parts) == 10 {
+			fields[5] = parts[5] + "|" + parts[6]
+			fields[6] = parts[7]
+			fields[7] = parts[8]
+			fields[8] = parts[9]
+		} else {
+			fields[5] = parts[5]
+			fields[6] = parts[6]
+			fields[7] = parts[7]
+			fields[8] = parts[8]
+		}
+		_, err = stmt.ExecContext(ctx, fields...)
+		if err != nil {
+			tx.Rollback()
+			return recordCount, fmt.Errorf("failed to insert record: %w", err)
+		}
+		recordCount++
+	}
+	return recordCount, nil
 }
