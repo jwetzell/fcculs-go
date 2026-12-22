@@ -262,4 +262,16 @@ var TableData = map[string]tableInfo{
 )`,
 		Indexes: []string{"unique_system_identifier", "callsign"},
 	},
+	"VC": {
+		CreateTableDDL: `
+(
+    record_type               TEXT NOT NULL,
+    unique_system_identifier  INTEGER NOT NULL,
+    uls_file_number           TEXT,
+    ebf_number                TEXT,
+    request_sequence          INTEGER,
+    callsign_requested        TEXT,
+)`,
+		Indexes: []string{"unique_system_identifier", "callsign_requested"},
+	},
 }
