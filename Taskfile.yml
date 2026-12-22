@@ -20,4 +20,4 @@ tasks:
   datimport:
     desc: Import data from .dat file into SQLite database
     cmds:
-      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if .TRUNCATE}}-truncate{{end}}
+      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if eq (toString .TRUNCATE "true")}}-truncate{{end}}
