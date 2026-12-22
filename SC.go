@@ -1,7 +1,6 @@
 package uls
 
 import (
-	"database/sql"
 	"fmt"
 	"strconv"
 )
@@ -9,18 +8,18 @@ import (
 type SCRecord struct {
 	RecordType             string
 	UniqueSystemIdentifier int
-	ULSFileNumber          sql.NullString
-	EBFNumber              sql.NullString
-	Callsign               sql.NullString
-	SpecialConditionType   sql.NullString
-	SpecialConditionCode   sql.NullInt32
-	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	ULSFileNumber          string
+	EBFNumber              string
+	Callsign               string
+	SpecialConditionType   string
+	SpecialConditionCode   int
+	StatusCode             string
+	StatusDate             string
 }
 
 func (r *SCRecord) FromFields(fields []string) error {
-	if len(fields) < 9 {
-		return fmt.Errorf("expected 9 fields, got %d", len(fields))
+	if len(fields) < SCFieldCount {
+		return fmt.Errorf("expected %d fields, got %d", SCFieldCount, len(fields))
 	}
 
 	if fields[0] != "SC" {
@@ -34,15 +33,16 @@ func (r *SCRecord) FromFields(fields []string) error {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNumber = fieldToString(fields[2])
-	r.EBFNumber = fieldToString(fields[3])
-	r.Callsign = fieldToString(fields[4])
-	r.SpecialConditionType = fieldToString(fields[5])
-	r.SpecialConditionCode, err = fieldToInt32(fields[6])
+	r.ULSFileNumber = fields[2]
+	r.EBFNumber = fields[3]
+	r.Callsign = fields[4]
+	r.SpecialConditionType = fields[5]
+	field6Int, err := strconv.Atoi(fields[6])
 	if err != nil {
 		return fmt.Errorf("invalid SpecialConditionCode: %v", err)
 	}
-	r.StatusCode = fieldToString(fields[7])
-	r.StatusDate = fieldToString(fields[8])
+	r.SpecialConditionCode = field6Int
+	r.StatusCode = fields[7]
+	r.StatusDate = fields[8]
 	return nil
 }

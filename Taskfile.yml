@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+vars:
+  GREETING: Hello, world!
+
+tasks:
+  importdir:
+    method: none
+    sources: ['{{.DIR}}/*.dat']
+    cmds:
+      - for: sources
+        task: datimport
+        vars:
+          DAT_PATH: "{{.ITEM}}"
+          DB_PATH: "{{.DATABASE}}"
+          DB_TABLE: '{{.ITEM | base | replace ".dat" ""}}'
+          TRUNCATE: "{{.TRUNCATE}}"
+  datimport:
+    desc: Import data from .dat file into SQLite database
+    cmds:
+      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if .TRUNCATE}}-truncate{{end}}

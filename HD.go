@@ -1,7 +1,6 @@
 package uls
 
 import (
-	"database/sql"
 	"fmt"
 	"strconv"
 )
@@ -9,68 +8,68 @@ import (
 type HDRecord struct {
 	RecordType                string
 	UniqueSystemIdentifier    int
-	ULSFileNumber             sql.NullString
-	EBFNumber                 sql.NullString
-	CallSign                  sql.NullString
-	LicenseStatus             sql.NullString
-	RadioServiceCode          sql.NullString
-	GrantDate                 sql.NullString
-	ExpiredDate               sql.NullString
-	CancellationDate          sql.NullString
-	EligibilityRuleNum        sql.NullString
-	ApplicantTypeCodeReserved sql.NullString
-	Alien                     sql.NullString
-	AlienGovernment           sql.NullString
-	AlienCorporation          sql.NullString
-	AlienOfficer              sql.NullString
-	AlienControl              sql.NullString
-	Revoked                   sql.NullString
-	Convicted                 sql.NullString
-	Adjudged                  sql.NullString
-	InvolvedReserved          sql.NullString
-	CommonCarrier             sql.NullString
-	NonCommonCarrier          sql.NullString
-	PrivateComm               sql.NullString
-	Fixed                     sql.NullString
-	Mobile                    sql.NullString
-	Radiolocation             sql.NullString
-	Satellite                 sql.NullString
-	DevelopmentalOrSta        sql.NullString
-	InterconnectedService     sql.NullString
-	CertifierFirstName        sql.NullString
-	CertifierMi               sql.NullString
-	CertifierLastName         sql.NullString
-	CertifierSuffix           sql.NullString
-	CertifierTitle            sql.NullString
-	Sex                       sql.NullString
-	AfricanAmerican           sql.NullString
-	NativeAmerican            sql.NullString
-	Hawaiian                  sql.NullString
-	Asian                     sql.NullString
-	White                     sql.NullString
-	Ethnicity                 sql.NullString
-	EffectiveDate             sql.NullString
-	LastActionDate            sql.NullString
-	AuctionID                 sql.NullInt32
-	RegStatBroadServ          sql.NullString
-	BandManager               sql.NullString
-	TypeServBroadServ         sql.NullString
-	AlienRuling               sql.NullString
-	LicenseeNameChange        sql.NullString
-	WhitespaceInd             sql.NullString
-	AdditionalCertChoice      sql.NullString
-	AdditionalCertAnswer      sql.NullString
-	DiscontinuationInd        sql.NullString
-	RegulatoryComplianceInd   sql.NullString
-	EligibilityCert900        sql.NullString
-	TransitionPlanCert900     sql.NullString
-	ReturnSpectrumCert900     sql.NullString
-	PaymentCert900            sql.NullString
+	ULSFileNumber             string
+	EBFNumber                 string
+	CallSign                  string
+	LicenseStatus             string
+	RadioServiceCode          string
+	GrantDate                 string
+	ExpiredDate               string
+	CancellationDate          string
+	EligibilityRuleNum        string
+	ApplicantTypeCodeReserved string
+	Alien                     string
+	AlienGovernment           string
+	AlienCorporation          string
+	AlienOfficer              string
+	AlienControl              string
+	Revoked                   string
+	Convicted                 string
+	Adjudged                  string
+	InvolvedReserved          string
+	CommonCarrier             string
+	NonCommonCarrier          string
+	PrivateComm               string
+	Fixed                     string
+	Mobile                    string
+	Radiolocation             string
+	Satellite                 string
+	DevelopmentalOrSta        string
+	InterconnectedService     string
+	CertifierFirstName        string
+	CertifierMi               string
+	CertifierLastName         string
+	CertifierSuffix           string
+	CertifierTitle            string
+	Sex                       string
+	AfricanAmerican           string
+	NativeAmerican            string
+	Hawaiian                  string
+	Asian                     string
+	White                     string
+	Ethnicity                 string
+	EffectiveDate             string
+	LastActionDate            string
+	AuctionID                 int
+	RegStatBroadServ          string
+	BandManager               string
+	TypeServBroadServ         string
+	AlienRuling               string
+	LicenseeNameChange        string
+	WhitespaceInd             string
+	AdditionalCertChoice      string
+	AdditionalCertAnswer      string
+	DiscontinuationInd        string
+	RegulatoryComplianceInd   string
+	EligibilityCert900        string
+	TransitionPlanCert900     string
+	ReturnSpectrumCert900     string
+	PaymentCert900            string
 }
 
 func (r *HDRecord) FromFields(fields []string) error {
-	if len(fields) < 59 {
-		return fmt.Errorf("expected 59 fields, got %d", len(fields))
+	if len(fields) < HDFieldCount {
+		return fmt.Errorf("expected %d fields, got %d", HDFieldCount, len(fields))
 	}
 
 	if fields[0] != "HD" {
@@ -84,66 +83,67 @@ func (r *HDRecord) FromFields(fields []string) error {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNumber = fieldToString(fields[2])
-	r.EBFNumber = fieldToString(fields[3])
-	r.CallSign = fieldToString(fields[4])
-	r.LicenseStatus = fieldToString(fields[5])
-	r.RadioServiceCode = fieldToString(fields[6])
-	r.GrantDate = fieldToString(fields[7])
-	r.ExpiredDate = fieldToString(fields[8])
-	r.CancellationDate = fieldToString(fields[9])
-	r.EligibilityRuleNum = fieldToString(fields[10])
-	r.ApplicantTypeCodeReserved = fieldToString(fields[11])
-	r.Alien = fieldToString(fields[12])
-	r.AlienGovernment = fieldToString(fields[13])
-	r.AlienCorporation = fieldToString(fields[14])
-	r.AlienOfficer = fieldToString(fields[15])
-	r.AlienControl = fieldToString(fields[16])
-	r.Revoked = fieldToString(fields[17])
-	r.Convicted = fieldToString(fields[18])
-	r.Adjudged = fieldToString(fields[19])
-	r.InvolvedReserved = fieldToString(fields[20])
-	r.CommonCarrier = fieldToString(fields[21])
-	r.NonCommonCarrier = fieldToString(fields[22])
-	r.PrivateComm = fieldToString(fields[23])
-	r.Fixed = fieldToString(fields[24])
-	r.Mobile = fieldToString(fields[25])
-	r.Radiolocation = fieldToString(fields[26])
-	r.Satellite = fieldToString(fields[27])
-	r.DevelopmentalOrSta = fieldToString(fields[28])
-	r.InterconnectedService = fieldToString(fields[29])
-	r.CertifierFirstName = fieldToString(fields[30])
-	r.CertifierMi = fieldToString(fields[31])
-	r.CertifierLastName = fieldToString(fields[32])
-	r.CertifierSuffix = fieldToString(fields[33])
-	r.CertifierTitle = fieldToString(fields[34])
-	r.Sex = fieldToString(fields[35])
-	r.AfricanAmerican = fieldToString(fields[36])
-	r.NativeAmerican = fieldToString(fields[37])
-	r.Hawaiian = fieldToString(fields[38])
-	r.Asian = fieldToString(fields[39])
-	r.White = fieldToString(fields[40])
-	r.Ethnicity = fieldToString(fields[41])
-	r.EffectiveDate = fieldToString(fields[42])
-	r.LastActionDate = fieldToString(fields[43])
-	r.AuctionID, err = fieldToInt32(fields[44])
+	r.ULSFileNumber = fields[2]
+	r.EBFNumber = fields[3]
+	r.CallSign = fields[4]
+	r.LicenseStatus = fields[5]
+	r.RadioServiceCode = fields[6]
+	r.GrantDate = fields[7]
+	r.ExpiredDate = fields[8]
+	r.CancellationDate = fields[9]
+	r.EligibilityRuleNum = fields[10]
+	r.ApplicantTypeCodeReserved = fields[11]
+	r.Alien = fields[12]
+	r.AlienGovernment = fields[13]
+	r.AlienCorporation = fields[14]
+	r.AlienOfficer = fields[15]
+	r.AlienControl = fields[16]
+	r.Revoked = fields[17]
+	r.Convicted = fields[18]
+	r.Adjudged = fields[19]
+	r.InvolvedReserved = fields[20]
+	r.CommonCarrier = fields[21]
+	r.NonCommonCarrier = fields[22]
+	r.PrivateComm = fields[23]
+	r.Fixed = fields[24]
+	r.Mobile = fields[25]
+	r.Radiolocation = fields[26]
+	r.Satellite = fields[27]
+	r.DevelopmentalOrSta = fields[28]
+	r.InterconnectedService = fields[29]
+	r.CertifierFirstName = fields[30]
+	r.CertifierMi = fields[31]
+	r.CertifierLastName = fields[32]
+	r.CertifierSuffix = fields[33]
+	r.CertifierTitle = fields[34]
+	r.Sex = fields[35]
+	r.AfricanAmerican = fields[36]
+	r.NativeAmerican = fields[37]
+	r.Hawaiian = fields[38]
+	r.Asian = fields[39]
+	r.White = fields[40]
+	r.Ethnicity = fields[41]
+	r.EffectiveDate = fields[42]
+	r.LastActionDate = fields[43]
+	field44Int, err := strconv.Atoi(fields[44])
 	if err != nil {
 		return fmt.Errorf("invalid AuctionID: %v", err)
 	}
-	r.RegStatBroadServ = fieldToString(fields[45])
-	r.BandManager = fieldToString(fields[46])
-	r.TypeServBroadServ = fieldToString(fields[47])
-	r.AlienRuling = fieldToString(fields[48])
-	r.LicenseeNameChange = fieldToString(fields[49])
-	r.WhitespaceInd = fieldToString(fields[50])
-	r.AdditionalCertChoice = fieldToString(fields[51])
-	r.AdditionalCertAnswer = fieldToString(fields[52])
-	r.DiscontinuationInd = fieldToString(fields[53])
-	r.RegulatoryComplianceInd = fieldToString(fields[54])
-	r.EligibilityCert900 = fieldToString(fields[55])
-	r.TransitionPlanCert900 = fieldToString(fields[56])
-	r.ReturnSpectrumCert900 = fieldToString(fields[57])
-	r.PaymentCert900 = fieldToString(fields[58])
+	r.AuctionID = field44Int
+	r.RegStatBroadServ = fields[45]
+	r.BandManager = fields[46]
+	r.TypeServBroadServ = fields[47]
+	r.AlienRuling = fields[48]
+	r.LicenseeNameChange = fields[49]
+	r.WhitespaceInd = fields[50]
+	r.AdditionalCertChoice = fields[51]
+	r.AdditionalCertAnswer = fields[52]
+	r.DiscontinuationInd = fields[53]
+	r.RegulatoryComplianceInd = fields[54]
+	r.EligibilityCert900 = fields[55]
+	r.TransitionPlanCert900 = fields[56]
+	r.ReturnSpectrumCert900 = fields[57]
+	r.PaymentCert900 = fields[58]
 
 	return nil
 }

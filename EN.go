@@ -1,7 +1,6 @@
 package uls
 
 import (
-	"database/sql"
 	"fmt"
 	"strconv"
 )
@@ -9,39 +8,39 @@ import (
 type ENRecord struct {
 	RecordType             string
 	UniqueSystemIdentifier int
-	ULSFileNumber          sql.NullString
-	EBFNumber              sql.NullString
-	CallSign               sql.NullString
-	EntityType             sql.NullString
-	LicenseeID             sql.NullString
-	EntityName             sql.NullString
-	FirstName              sql.NullString
-	MI                     sql.NullString
-	LastName               sql.NullString
-	Suffix                 sql.NullString
-	Phone                  sql.NullString
-	Fax                    sql.NullString
-	Email                  sql.NullString
-	StreetAddress          sql.NullString
-	City                   sql.NullString
-	State                  sql.NullString
-	ZipCode                sql.NullString
-	PoBox                  sql.NullString
-	AttentionLine          sql.NullString
-	Sgin                   sql.NullString
-	Frn                    sql.NullString
-	ApplicantTypeCode      sql.NullString
-	ApplicantTypeOther     sql.NullString
-	StatusCode             sql.NullString
-	StatusDate             sql.NullString
-	LicCategoryCode        sql.NullString
-	LinkedLicenseID        sql.NullInt32
-	LinkedCallsign         sql.NullString
+	ULSFileNumber          string
+	EBFNumber              string
+	CallSign               string
+	EntityType             string
+	LicenseeID             string
+	EntityName             string
+	FirstName              string
+	MI                     string
+	LastName               string
+	Suffix                 string
+	Phone                  string
+	Fax                    string
+	Email                  string
+	StreetAddress          string
+	City                   string
+	State                  string
+	ZipCode                string
+	PoBox                  string
+	AttentionLine          string
+	Sgin                   string
+	Frn                    string
+	ApplicantTypeCode      string
+	ApplicantTypeOther     string
+	StatusCode             string
+	StatusDate             string
+	LicCategoryCode        string
+	LinkedLicenseID        int
+	LinkedCallsign         string
 }
 
 func (r *ENRecord) FromFields(fields []string) error {
-	if len(fields) < 30 {
-		return fmt.Errorf("expected 30 fields, got %d", len(fields))
+	if len(fields) < ENFieldCount {
+		return fmt.Errorf("expected %d fields, got %d", ENFieldCount, len(fields))
 	}
 
 	if fields[0] != "EN" {
@@ -55,38 +54,39 @@ func (r *ENRecord) FromFields(fields []string) error {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNumber = fieldToString(fields[2])
-	r.EBFNumber = fieldToString(fields[3])
-	r.CallSign = fieldToString(fields[4])
-	r.EntityType = fieldToString(fields[5])
-	r.LicenseeID = fieldToString(fields[6])
-	r.EntityName = fieldToString(fields[7])
-	r.FirstName = fieldToString(fields[8])
-	r.MI = fieldToString(fields[9])
-	r.LastName = fieldToString(fields[10])
-	r.Suffix = fieldToString(fields[11])
-	r.Phone = fieldToString(fields[12])
-	r.Fax = fieldToString(fields[13])
-	r.Email = fieldToString(fields[14])
-	r.StreetAddress = fieldToString(fields[15])
-	r.City = fieldToString(fields[16])
-	r.State = fieldToString(fields[17])
-	r.ZipCode = fieldToString(fields[18])
-	r.PoBox = fieldToString(fields[19])
-	r.AttentionLine = fieldToString(fields[20])
-	r.Sgin = fieldToString(fields[21])
-	r.Frn = fieldToString(fields[22])
-	r.ApplicantTypeCode = fieldToString(fields[23])
-	r.ApplicantTypeOther = fieldToString(fields[24])
-	r.StatusCode = fieldToString(fields[25])
-	r.StatusDate = fieldToString(fields[26])
-	r.LicCategoryCode = fieldToString(fields[27])
+	r.ULSFileNumber = fields[2]
+	r.EBFNumber = fields[3]
+	r.CallSign = fields[4]
+	r.EntityType = fields[5]
+	r.LicenseeID = fields[6]
+	r.EntityName = fields[7]
+	r.FirstName = fields[8]
+	r.MI = fields[9]
+	r.LastName = fields[10]
+	r.Suffix = fields[11]
+	r.Phone = fields[12]
+	r.Fax = fields[13]
+	r.Email = fields[14]
+	r.StreetAddress = fields[15]
+	r.City = fields[16]
+	r.State = fields[17]
+	r.ZipCode = fields[18]
+	r.PoBox = fields[19]
+	r.AttentionLine = fields[20]
+	r.Sgin = fields[21]
+	r.Frn = fields[22]
+	r.ApplicantTypeCode = fields[23]
+	r.ApplicantTypeOther = fields[24]
+	r.StatusCode = fields[25]
+	r.StatusDate = fields[26]
+	r.LicCategoryCode = fields[27]
 
-	r.LinkedLicenseID, err = fieldToInt32(fields[28])
+	field28Int, err := strconv.Atoi(fields[28])
 	if err != nil {
 		return fmt.Errorf("invalid LinkedLicenseID: %v", err)
 	}
+	r.LinkedLicenseID = field28Int
 
-	r.LinkedCallsign = fieldToString(fields[29])
+	r.LinkedCallsign = fields[29]
 	return nil
 }

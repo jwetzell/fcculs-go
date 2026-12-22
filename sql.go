@@ -1,16 +1,50 @@
 package uls
 
-type TableInfo struct {
-	TableName      string
+type tableInfo struct {
 	CreateTableDDL string
 	Indexes        []string
 }
 
-var TableData = map[string]TableInfo{
-	"AM": {
-		TableName: "PUBACC_AM",
+var TableData = map[string]tableInfo{
+	"AD": {
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_AM
+(
+    record_type               	    TEXT NOT NULL,
+    unique_system_identifier  	    INTEGER NOT NULL,
+    uls_file_number           	    TEXT,
+    ebf_number                	    TEXT,
+    application_purpose       	    TEXT,
+    application_status       		TEXT,
+    application_fee_exempt    	    TEXT,
+    regulatory_fee_exempt     	    TEXT,
+    source                    	    TEXT,
+    requested_expiration_date_mmdd 	TEXT,
+    receipt_date              	    TEXT,
+    notification_code         	    TEXT,
+    notification_date         	    TEXT,
+    expanding_area_or_contour 	    TEXT,
+    change_type               	    TEXT,
+    original_application_purpose 	TEXT,
+    requesting_a_waiver       	    TEXT,
+    how_many_waivers_requested 	    INTEGER,
+    any_attachments           	    TEXT,
+    number_of_requested_sids  	    INTEGER,
+    fee_control_num           	    TEXT,
+    date_entered              	    TEXT,
+    reason                    	    TEXT,
+    frequency_coordination_indicat 	TEXT,
+    emergency_sta             	    TEXT,
+    overall_change_type       	    TEXT,
+    slow_growth_ind           	    TEXT,
+    previous_waiver           	    TEXT,
+    waiver_deferral_fee       	    TEXT,
+    has_term_pending_ind		    TEXT,
+    use_of_service       		    TEXT
+)`,
+		Indexes: []string{"unique_system_identifier"},
+	},
+	"AM": {
+		CreateTableDDL: `
 (
     record_type               	TEXT NOT NULL,
     unique_system_identifier  	INTEGER NOT NULL,
@@ -35,9 +69,7 @@ CREATE TABLE IF NOT EXISTS PUBACC_AM
 	},
 
 	"CO": {
-		TableName: "PUBACC_CO",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_CO
 (
     record_type               TEXT NOT NULL,
     unique_system_identifier  INTEGER NOT NULL,
@@ -52,48 +84,44 @@ CREATE TABLE IF NOT EXISTS PUBACC_CO
 	},
 
 	"EN": {
-		TableName: "PUBACC_EN",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_EN
 (
-      record_type               TEXT NOT NULL,
-      unique_system_identifier  INTEGER NOT NULL,
-      uls_file_number           TEXT,
-      ebf_number                TEXT,
-      call_sign                 TEXT,
-      entity_type               TEXT,
-      licensee_id               TEXT,
-      entity_name               TEXT,
-      first_name                TEXT,
-      mi                        TEXT,
-      last_name                 TEXT,
-      suffix                    TEXT,
-      phone                     TEXT,
-      fax                       TEXT,
-      email                     TEXT,
-      street_address            TEXT,
-      city                      TEXT,
-      state                     TEXT,
-      zip_code                  TEXT,
-      po_box                    TEXT,
-      attention_line            TEXT,
-      sgin                      TEXT,
-      frn                       TEXT,
-      applicant_type_code       TEXT,
-      applicant_type_other      TEXT,
-      status_code               TEXT,
-      status_date               TEXT,
-      lic_category_code         TEXT,
-      linked_license_id         INTEGER,
-      linked_callsign           TEXT
+    record_type               TEXT NOT NULL,
+    unique_system_identifier  INTEGER NOT NULL,
+    uls_file_number           TEXT,
+    ebf_number                TEXT,
+    call_sign                 TEXT,
+    entity_type               TEXT,
+    licensee_id               TEXT,
+    entity_name               TEXT,
+    first_name                TEXT,
+    mi                        TEXT,
+    last_name                 TEXT,
+    suffix                    TEXT,
+    phone                     TEXT,
+    fax                       TEXT,
+    email                     TEXT,
+    street_address            TEXT,
+    city                      TEXT,
+    state                     TEXT,
+    zip_code                  TEXT,
+    po_box                    TEXT,
+    attention_line            TEXT,
+    sgin                      TEXT,
+    frn                       TEXT,
+    applicant_type_code       TEXT,
+    applicant_type_other      TEXT,
+    status_code               TEXT,
+    status_date               TEXT,
+    lic_category_code         TEXT,
+    linked_license_id         INTEGER,
+    linked_callsign           TEXT
 )`,
 		Indexes: []string{"unique_system_identifier", "call_sign", "entity_name"},
 	},
 
 	"HD": {
-		TableName: "PUBACC_HD",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_HD
 (
     record_type               		TEXT NOT NULL,
     unique_system_identifier  		INTEGER NOT NULL,
@@ -159,24 +187,20 @@ CREATE TABLE IF NOT EXISTS PUBACC_HD
 	},
 
 	"HS": {
-		TableName: "PUBACC_HS",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_HS
 (
-      record_type               TEXT NOT NULL,
-      unique_system_identifier  INTEGER,
-      uls_file_number           TEXT,
-      callsign                  TEXT,
-      log_date                  TEXT,
-      code                      TEXT
+    record_type               TEXT NOT NULL,
+    unique_system_identifier  INTEGER,
+    uls_file_number           TEXT,
+    callsign                  TEXT,
+    log_date                  TEXT,
+    code                      TEXT
 )`,
 		Indexes: []string{"unique_system_identifier", "callsign"},
 	},
 
 	"LA": {
-		TableName: "PUBACC_LA",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_LA
 (
     record_type               TEXT NOT NULL,
     unique_system_identifier  INTEGER NOT NULL,
@@ -186,14 +210,12 @@ CREATE TABLE IF NOT EXISTS PUBACC_LA
     attachment_date           TEXT,
     attachment_filename       TEXT,
     action_performed          TEXT
-		)`,
+)`,
 		Indexes: []string{"unique_system_identifier", "callsign"},
 	},
 
 	"SC": {
-		TableName: "PUBACC_SC",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_SC
 (
     record_type                 TEXT NOT NULL,
     unique_system_identifier    INTEGER NOT NULL,
@@ -209,9 +231,7 @@ CREATE TABLE IF NOT EXISTS PUBACC_SC
 	},
 
 	"SF": {
-		TableName: "PUBACC_SF",
 		CreateTableDDL: `
-CREATE TABLE IF NOT EXISTS PUBACC_SF
 (
     record_type                 TEXT,
     unique_system_identifier    INTEGER NOT NULL,
@@ -224,7 +244,7 @@ CREATE TABLE IF NOT EXISTS PUBACC_SF
     lic_freeform_condition      TEXT,
 	status_code		            TEXT,
 	status_date		            TEXT
-		)`,
+)`,
 		Indexes: []string{"unique_system_identifier", "callsign"},
 	},
 }

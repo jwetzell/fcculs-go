@@ -1,7 +1,6 @@
 package uls
 
 import (
-	"database/sql"
 	"fmt"
 	"strconv"
 )
@@ -9,17 +8,17 @@ import (
 type CORecord struct {
 	RecordType             string
 	UniqueSystemIdentifier int
-	ULSFileNum             sql.NullString
-	Callsign               sql.NullString
-	CommentDate            sql.NullString
-	Description            sql.NullString
-	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	ULSFileNum             string
+	Callsign               string
+	CommentDate            string
+	Description            string
+	StatusCode             string
+	StatusDate             string
 }
 
 func (r *CORecord) FromFields(fields []string) error {
-	if len(fields) < 8 {
-		return fmt.Errorf("expected 8 fields, got %d", len(fields))
+	if len(fields) < COFieldCount {
+		return fmt.Errorf("expected %d fields, got %d", COFieldCount, len(fields))
 	}
 
 	if fields[0] != "CO" {
@@ -33,11 +32,11 @@ func (r *CORecord) FromFields(fields []string) error {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNum = fieldToString(fields[2])
-	r.Callsign = fieldToString(fields[3])
-	r.CommentDate = fieldToString(fields[4])
-	r.Description = fieldToString(fields[5])
-	r.StatusCode = fieldToString(fields[6])
-	r.StatusDate = fieldToString(fields[7])
+	r.ULSFileNum = fields[2]
+	r.Callsign = fields[3]
+	r.CommentDate = fields[4]
+	r.Description = fields[5]
+	r.StatusCode = fields[6]
+	r.StatusDate = fields[7]
 	return nil
 }

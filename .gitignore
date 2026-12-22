@@ -2,3 +2,5 @@
 counts
 *.dat
 *.db
+*.db-journal
+.task
