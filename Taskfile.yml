@@ -6,6 +6,58 @@ vars:
   GREETING: Hello, world!
 
 tasks:
+  l_amat:
+    desc: Build up-to-date licensed database
+    cmds:
+      # Import the weekly and truncate existing data
+      - task: importdir
+        vars:
+          DIR: "l_amat"
+          DATABASE: "l_amat.db"
+          TRUNCATE: true
+      # Import daily updates based on the current day of the week
+      - task: importdir
+        vars:
+          DIR: "l_am_sun"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 1"
+      - task: importdir
+        vars:
+          DIR: "l_am_mon"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 2"
+      - task: importdir
+        vars:
+          DIR: "l_am_tue"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 3"
+      - task: importdir
+        vars:
+          DIR: "l_am_wed"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 4"
+      - task: importdir
+        vars:
+          DIR: "l_am_thu"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 5"
+      - task: importdir
+        vars:
+          DIR: "l_am_fri"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 6"
+      - task: importdir
+        vars:
+          DIR: "l_am_sat"
+          DATABASE: "l_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 7"
   importdir:
     method: none
     sources: ['{{.DIR}}/*.dat']
