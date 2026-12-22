@@ -6,8 +6,75 @@ vars:
   GREETING: Hello, world!
 
 tasks:
+  importdir:
+    method: none
+    sources: ['{{.DIR}}/*.dat']
+    cmds:
+      - for: sources
+        task: datimport
+        vars:
+          DAT_PATH: "{{.ITEM}}"
+          DB_PATH: "{{.DATABASE}}"
+          DB_TABLE: '{{.ITEM | base | replace ".dat" ""}}'
+          TRUNCATE: "{{.TRUNCATE}}"
+  datimport:
+    desc: Import data from .dat file into SQLite database
+    cmds:
+      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if eq (toString .TRUNCATE) "true"}}-truncate{{end}}
+  a_amat:
+    desc: Build up-to-date Amateur Radio Service application database
+    cmds:
+      # Import the weekly and truncate existing data
+      - task: importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: true
+      # Import daily updates based on the current day of the week
+      - task: importdir
+        vars:
+          DIR: "a_am_sat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 7"
+      - task: importdir
+        vars:
+          DIR: "a_am_sun"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 1"
+      - task: importdir
+        vars:
+          DIR: "a_am_mon"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 2"
+      - task: importdir
+        vars:
+          DIR: "a_am_tue"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 3"
+      - task: importdir
+        vars:
+          DIR: "a_am_wed"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 4"
+      - task: importdir
+        vars:
+          DIR: "a_am_thu"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 5"
+      - task: importdir
+        vars:
+          DIR: "a_am_fri"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+        if: "test $(date +%u) -eq 6"
   l_amat:
-    desc: Build up-to-date licensed database
+    desc: Build up-to-date Amateur Radio Service licensed database
     cmds:
       # Import the weekly and truncate existing data
       - task: importdir
@@ -58,18 +125,3 @@ tasks:
           DATABASE: "l_amat.db"
           TRUNCATE: false
         if: "test $(date +%u) -eq 7"
-  importdir:
-    method: none
-    sources: ['{{.DIR}}/*.dat']
-    cmds:
-      - for: sources
-        task: datimport
-        vars:
-          DAT_PATH: "{{.ITEM}}"
-          DB_PATH: "{{.DATABASE}}"
-          DB_TABLE: '{{.ITEM | base | replace ".dat" ""}}'
-          TRUNCATE: "{{.TRUNCATE}}"
-  datimport:
-    desc: Import data from .dat file into SQLite database
-    cmds:
-      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if eq (toString .TRUNCATE) "true"}}-truncate{{end}}
