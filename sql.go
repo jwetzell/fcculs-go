@@ -67,6 +67,21 @@ var TableData = map[string]tableInfo{
 )`,
 		Indexes: []string{"unique_system_identifier", "callsign"},
 	},
+	"AT": {
+		CreateTableDDL: `
+(
+    record_type                 TEXT,
+    unique_system_identifier    INTEGER NOT NULL,
+    uls_file_number             TEXT,
+    ebf_number                  TEXT,
+    attachment_code             TEXT,
+    attachment_description      TEXT,
+    attachment_date             TEXT,
+    attachment_file_name        TEXT,
+    attachment_action_performed TEXT
+)`,
+		Indexes: []string{"unique_system_identifier"},
+	},
 
 	"CO": {
 		CreateTableDDL: `
