@@ -99,18 +99,26 @@ func main() {
 
 	recordCount := 0
 	// TODO(jwetzell): do this better
-	if tableCode != "AT" {
-		recordCount, err = insertStandardDATFile(ctx, datFile, dbTable, tx, tableCode)
-		if err != nil {
-			slog.Error("failed to insert DAT file", "err", err)
-			return
-		}
-	} else {
+	switch tableCode {
+	case "AT":
 		recordCount, err = insertATFile(ctx, datFile, dbTable, tx)
 		if err != nil {
 			slog.Error("failed to insert AT file", "err", err)
 			return
 		}
+	case "HD":
+		recordCount, err = insertHDFile(ctx, datFile, dbTable, tx)
+		if err != nil {
+			slog.Error("failed to insert HD file", "err", err)
+			return
+		}
+	default:
+		recordCount, err = insertStandardDATFile(ctx, datFile, dbTable, tx, tableCode)
+		if err != nil {
+			slog.Error("failed to insert DAT file", "err", err)
+			return
+		}
+
 	}
 
 	err = tx.Commit()
@@ -164,8 +172,6 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 		fieldCount = uls.COFieldCount
 	case "EN":
 		fieldCount = uls.ENFieldCount
-	case "HD":
-		fieldCount = uls.HDFieldCount
 	case "HS":
 		fieldCount = uls.HSFieldCount
 	case "LA":
@@ -235,15 +241,67 @@ func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 		fields[3] = parts[3]
 		fields[4] = parts[4]
 		if len(parts) == 10 {
+			slog.Warn("abnormal record encountered", "parts", parts)
 			fields[5] = parts[5] + "|" + parts[6]
 			fields[6] = parts[7]
 			fields[7] = parts[8]
 			fields[8] = parts[9]
+			slog.Info("abnormal record corrected", "fields", fields)
 		} else {
 			fields[5] = parts[5]
 			fields[6] = parts[6]
 			fields[7] = parts[7]
 			fields[8] = parts[8]
+		}
+		_, err = stmt.ExecContext(ctx, fields...)
+		if err != nil {
+			tx.Rollback()
+			return recordCount, fmt.Errorf("failed to insert record: %w", err)
+		}
+		recordCount++
+	}
+	return recordCount, nil
+}
+
+func insertHDFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
+	recordCount := 0
+	reader := bufio.NewReader(datFile)
+	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.HDFieldCount), ","))
+	stmt, err := tx.Prepare(insertSQL)
+	if err != nil {
+		return 0, fmt.Errorf("failed to prepare statement: %w", err)
+	}
+	defer stmt.Close()
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return recordCount, fmt.Errorf("failed to read line: %w", err)
+		}
+		parts := strings.Split(strings.TrimSpace(line), "|")
+
+		fields := make([]interface{}, uls.HDFieldCount)
+
+		for i := 0; i < 39; i++ {
+			fields[i] = parts[i]
+		}
+		if len(parts) == 60 {
+			slog.Warn("abnormal record encountered", "parts", parts)
+			if fields[1] == "13141547" {
+				fields[39] = parts[39] + "|" + parts[40]
+				for i := 40; i < uls.HDFieldCount; i++ {
+					fields[i] = parts[i+1]
+				}
+			} else {
+				return 0, fmt.Errorf("unhandled broken record: %s", line)
+			}
+			slog.Info("abnormal record corrected", "fields", fields)
+		} else {
+			for i := 39; i < uls.HDFieldCount; i++ {
+				fields[i] = parts[i]
+			}
 		}
 		_, err = stmt.ExecContext(ctx, fields...)
 		if err != nil {
