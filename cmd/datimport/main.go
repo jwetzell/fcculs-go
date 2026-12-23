@@ -112,6 +112,12 @@ func main() {
 			slog.Error("failed to insert HD file", "err", err)
 			return
 		}
+	case "VC":
+		recordCount, err = insertVCFile(ctx, datFile, dbTable, tx)
+		if err != nil {
+			slog.Error("failed to insert VC file", "err", err)
+			return
+		}
 	default:
 		recordCount, err = insertStandardDATFile(ctx, datFile, dbTable, tx, tableCode)
 		if err != nil {
@@ -180,8 +186,6 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 		fieldCount = uls.SCFieldCount
 	case "SF":
 		fieldCount = uls.SFFieldCount
-	case "VC":
-		fieldCount = uls.VCFieldCount
 	default:
 		return 0, fmt.Errorf("unknown table code: %s", tableCode)
 	}
@@ -201,7 +205,7 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 			if err == io.EOF {
 				break
 			}
-			return 0, fmt.Errorf("failed to read record: %w", err)
+			return 0, fmt.Errorf("failed to read record #%d: %w", recordCount+1, err)
 		}
 		_, err = stmt.ExecContext(ctx, fieldsToArgs(fields)...)
 		if err != nil {
@@ -305,6 +309,49 @@ func insertHDFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 			for i := 0; i < uls.HDFieldCount; i++ {
 				fields[i] = parts[i]
 			}
+		}
+		_, err = stmt.ExecContext(ctx, fields...)
+		if err != nil {
+			tx.Rollback()
+			return recordCount, fmt.Errorf("failed to insert record: %w", err)
+		}
+		recordCount++
+	}
+	return recordCount, nil
+}
+
+func insertVCFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
+	recordCount := 0
+	reader := bufio.NewReader(datFile)
+	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.VCFieldCount), ","))
+	stmt, err := tx.Prepare(insertSQL)
+	if err != nil {
+		return 0, fmt.Errorf("failed to prepare statement: %w", err)
+	}
+	defer stmt.Close()
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil {
+			if err == io.EOF {
+				break
+			}
+			return recordCount, fmt.Errorf("failed to read line: %w", err)
+		}
+		parts := strings.Split(strings.TrimSpace(line), "|")
+
+		fields := make([]interface{}, uls.VCFieldCount)
+
+		fields[0] = parts[0]
+		fields[1] = parts[1]
+		fields[2] = parts[2]
+		fields[3] = parts[3]
+		fields[4] = parts[4]
+		if len(parts) == 7 {
+			slog.Warn("broken record encountered", "parts", parts)
+			fields[5] = parts[5] + "|" + parts[6]
+			slog.Warn("broken record corrected", "fields", fields)
+		} else {
+			fields[5] = parts[5]
 		}
 		_, err = stmt.ExecContext(ctx, fields...)
 		if err != nil {
