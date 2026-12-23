@@ -10,8 +10,8 @@ type VCRecord struct {
 	UniqueSystemIdentifier int
 	ULSFileNum             string
 	EBFNumber              string
-	OrderOfPreference      int
-	RequestedCallsign      string
+	RequestedSequence      int
+	CallsignRequested      string
 }
 
 func (r *VCRecord) FromFields(fields []string) error {
@@ -34,10 +34,10 @@ func (r *VCRecord) FromFields(fields []string) error {
 	r.EBFNumber = fields[3]
 	field4Int, err := strconv.Atoi(fields[4])
 	if err != nil {
-		return fmt.Errorf("invalid OrderOfPreference: %v", err)
+		return fmt.Errorf("invalid RequestedSequence: %v", err)
 	}
-	r.OrderOfPreference = field4Int
+	r.RequestedSequence = field4Int
 
-	r.RequestedCallsign = fields[5]
+	r.CallsignRequested = fields[5]
 	return nil
 }
