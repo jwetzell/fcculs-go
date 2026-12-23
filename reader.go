@@ -50,6 +50,10 @@ func (r *datRecordReader) Read() ([]string, error) {
 		}
 		fieldStr := string(fieldBytes[:len(fieldBytes)-1])
 
+		if i == 0 && fieldStr != r.recordType {
+			return nil, fmt.Errorf("unexpected record type: %s", fieldStr)
+		}
+
 		if i == len(fields)-1 {
 			fieldStr = strings.TrimSuffix(fieldStr, r.recordType)
 			fieldStr = strings.TrimSuffix(fieldStr, "\r\n")
