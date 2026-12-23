@@ -241,12 +241,11 @@ func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 		fields[3] = parts[3]
 		fields[4] = parts[4]
 		if len(parts) == 10 {
-			slog.Warn("abnormal record encountered", "parts", parts)
+			slog.Warn("broken record encountered", "parts", parts)
 			fields[5] = parts[5] + "|" + parts[6]
 			fields[6] = parts[7]
 			fields[7] = parts[8]
 			fields[8] = parts[9]
-			slog.Info("abnormal record corrected", "fields", fields)
 		} else {
 			fields[5] = parts[5]
 			fields[6] = parts[6]
@@ -284,22 +283,24 @@ func insertHDFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 
 		fields := make([]interface{}, uls.HDFieldCount)
 
-		for i := 0; i < 39; i++ {
-			fields[i] = parts[i]
-		}
 		if len(parts) == 60 {
-			slog.Warn("abnormal record encountered", "parts", parts)
-			if fields[1] == "13141547" {
-				fields[39] = parts[39] + "|" + parts[40]
-				for i := 40; i < uls.HDFieldCount; i++ {
+			slog.Warn("broken record encountered", "parts", parts)
+			// NOTE(jwetzell): lookup by UniqueSystemIdentifier
+			if parts[1] == "13141547" {
+				for i := 0; i < 33; i++ {
+					fields[i] = parts[i]
+				}
+				fields[34] = parts[34] + "|" + parts[35]
+				for i := 36; i < uls.HDFieldCount; i++ {
 					fields[i] = parts[i+1]
 				}
 			} else {
 				return 0, fmt.Errorf("unhandled broken record: %s", line)
 			}
-			slog.Info("abnormal record corrected", "fields", fields)
+
 		} else {
-			for i := 39; i < uls.HDFieldCount; i++ {
+			// NOTE(jwetzell): normal record, just copy fields as-is
+			for i := 0; i < uls.HDFieldCount; i++ {
 				fields[i] = parts[i]
 			}
 		}
