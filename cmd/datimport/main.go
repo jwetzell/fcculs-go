@@ -246,6 +246,7 @@ func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 			fields[6] = parts[7]
 			fields[7] = parts[8]
 			fields[8] = parts[9]
+			slog.Warn("broken record corrected", "fields", fields)
 		} else {
 			fields[5] = parts[5]
 			fields[6] = parts[6]
@@ -294,6 +295,7 @@ func insertHDFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 				for i := 36; i < uls.HDFieldCount; i++ {
 					fields[i] = parts[i+1]
 				}
+				slog.Warn("broken record corrected", "fields", fields)
 			} else {
 				return 0, fmt.Errorf("unhandled broken record: %s", line)
 			}
