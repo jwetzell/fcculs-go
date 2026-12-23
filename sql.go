@@ -270,7 +270,7 @@ var TableData = map[string]tableInfo{
     uls_file_number           TEXT,
     ebf_number                TEXT,
     request_sequence          INTEGER,
-    callsign_requested        TEXT,
+    callsign_requested        TEXT
 )`,
 		Indexes: []string{"unique_system_identifier", "callsign_requested"},
 	},
