@@ -4,6 +4,14 @@ includes:
   util: ./util.yml
 
 tasks:
+  complete:local:
+    desc: Build up-to-date Amateur Radio Service licensed database
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "l_amat"
+          DATABASE: "l_amat.db"
+          TRUNCATE: true
   complete:
     desc: Build up-to-date Amateur Radio Service licensed database
     deps:
@@ -22,7 +30,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_sat.zip"
+          FILE: "daily/l_am_sat.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -35,7 +43,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_sun.zip"
+          FILE: "daily/l_am_sun.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -48,7 +56,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_mon.zip"
+          FILE: "daily/l_am_mon.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -61,7 +69,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_tue.zip"
+          FILE: "daily/l_am_tue.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -74,7 +82,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_wed.zip"
+          FILE: "daily/l_am_wed.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -87,7 +95,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_thu.zip"
+          FILE: "daily/l_am_thu.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
@@ -100,7 +108,7 @@ tasks:
     deps:
       - task: util:ulsfetch
         vars:
-          FILE: "daily/a_am_fri.zip"
+          FILE: "daily/l_am_fri.zip"
           OUT: "l_amat"
     cmds:
       - task: util:importdir
