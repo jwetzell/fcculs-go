@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -16,8 +17,8 @@ type CORecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *CORecord) FromFields(fields []string) error {
-	if len(fields) < COFieldCount {
+func (r *CORecord) FromStrings(fields []string) error {
+	if len(fields) != COFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", COFieldCount, len(fields))
 	}
 
@@ -39,4 +40,17 @@ func (r *CORecord) FromFields(fields []string) error {
 	r.StatusCode = fieldToString(fields[6])
 	r.StatusDate = fieldToString(fields[7])
 	return nil
+}
+
+func (r CORecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNum,
+		r.Callsign,
+		r.CommentDate,
+		r.Description,
+		r.StatusCode,
+		r.StatusDate,
+	}
 }

@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -19,8 +20,8 @@ type SFRecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *SFRecord) FromFields(fields []string) error {
-	if len(fields) < SFFieldCount {
+func (r *SFRecord) FromStrings(fields []string) error {
+	if len(fields) != SFFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", SFFieldCount, len(fields))
 	}
 
@@ -52,4 +53,20 @@ func (r *SFRecord) FromFields(fields []string) error {
 	r.StatusCode = fieldToString(fields[9])
 	r.StatusDate = fieldToString(fields[10])
 	return nil
+}
+
+func (r SFRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.EBFNumber,
+		r.Callsign,
+		r.LicFreeformCondType,
+		r.UniqueLicFreeformId,
+		r.SequenceNumber,
+		r.LicFreeformCondition,
+		r.StatusCode,
+		r.StatusDate,
+	}
 }

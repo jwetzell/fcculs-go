@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -39,8 +40,8 @@ type ADRecord struct {
 	UseOfService                 sql.NullString
 }
 
-func (r *ADRecord) FromFields(fields []string) error {
-	if len(fields) < ADFieldCount {
+func (r *ADRecord) FromStrings(fields []string) error {
+	if len(fields) != ADFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", ADFieldCount, len(fields))
 	}
 
@@ -91,4 +92,40 @@ func (r *ADRecord) FromFields(fields []string) error {
 	r.HasTermPendingInd = fieldToString(fields[29])
 	r.UseOfService = fieldToString(fields[30])
 	return nil
+}
+
+func (r ADRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.EBFNumber,
+		r.ApplicationPurpose,
+		r.ApplicationStatus,
+		r.ApplicationFeeExempt,
+		r.RegulatoryFeeExempt,
+		r.Source,
+		r.RequestedExpirationDateMMDD,
+		r.ReceiptDate,
+		r.NotificationCode,
+		r.NotificationDate,
+		r.ExpandingAreaOrContour,
+		r.ChangeType,
+		r.OriginalApplicationPurpose,
+		r.RequestingAWaiver,
+		r.HowManyWaiversRequested,
+		r.AnyAttachments,
+		r.NumberOfRequestedSIDs,
+		r.FeeControlNum,
+		r.DateEntered,
+		r.Reason,
+		r.FrequencyCoordinationIndicat,
+		r.EmergencySta,
+		r.OverallChangeType,
+		r.SlowGrowthInd,
+		r.PreviousWaiver,
+		r.WaiverDeferralFee,
+		r.HasTermPendingInd,
+		r.UseOfService,
+	}
 }

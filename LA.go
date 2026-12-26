@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -16,8 +17,8 @@ type LARecord struct {
 	ActionPerformed        sql.NullString
 }
 
-func (r *LARecord) FromFields(fields []string) error {
-	if len(fields) < 8 {
+func (r *LARecord) FromStrings(fields []string) error {
+	if len(fields) != 8 {
 		return fmt.Errorf("expected 8 fields, got %d", len(fields))
 	}
 
@@ -38,4 +39,17 @@ func (r *LARecord) FromFields(fields []string) error {
 	r.AttachmentFilename = fieldToString(fields[6])
 	r.ActionPerformed = fieldToString(fields[7])
 	return nil
+}
+
+func (r LARecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.Callsign,
+		r.AttachmentCode,
+		r.AttachmentDesc,
+		r.AttachmentDate,
+		r.AttachmentFilename,
+		r.ActionPerformed,
+	}
 }

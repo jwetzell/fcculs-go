@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"context"
 	"database/sql"
 	"flag"
@@ -99,32 +98,10 @@ func main() {
 
 	recordCount := 0
 	// TODO(jwetzell): do this better
-	switch tableCode {
-	case "AT":
-		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.ATRecord{})
-		if err != nil {
-			slog.Error("failed to insert AT file", "err", err)
-			return
-		}
-	case "HD":
-		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.HDRecord{})
-		if err != nil {
-			slog.Error("failed to insert HD file", "err", err)
-			return
-		}
-	case "VC":
-		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.VCRecord{})
-		if err != nil {
-			slog.Error("failed to insert VC file", "err", err)
-			return
-		}
-	default:
-		recordCount, err = insertStandardDATFile(ctx, datFile, dbTable, tx, tableCode)
-		if err != nil {
-			slog.Error("failed to insert DAT file", "err", err)
-			return
-		}
-
+	recordCount, err = insertULSDatabaseFile(ctx, datFile, dbTable, tx, tableCode)
+	if err != nil {
+		slog.Error("failed to insert DAT file", "err", err)
+		return
 	}
 
 	err = tx.Commit()
@@ -157,35 +134,46 @@ func main() {
 	slog.Info("finished creating all indexes")
 }
 
-func fieldsToArgs(record []string) []interface{} {
-	args := make([]interface{}, len(record))
-	for i, v := range record {
-		args[i] = v
-	}
-	return args
-}
-
-func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, tableCode string) (int, error) {
+func insertULSDatabaseFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, tableCode string) (int, error) {
 	recordCount := 0
 	fieldCount := 0
 
+	var ulsDatabase uls.ULSDatabase
+
 	switch tableCode {
 	case "AD":
+		ulsDatabase = &uls.ADRecord{}
 		fieldCount = uls.ADFieldCount
 	case "AM":
+		ulsDatabase = &uls.AMRecord{}
 		fieldCount = uls.AMFieldCount
+	case "AT":
+		ulsDatabase = &uls.ATRecord{}
+		fieldCount = uls.ATFieldCount
 	case "CO":
+		ulsDatabase = &uls.CORecord{}
 		fieldCount = uls.COFieldCount
 	case "EN":
+		ulsDatabase = &uls.ENRecord{}
 		fieldCount = uls.ENFieldCount
+	case "HD":
+		ulsDatabase = &uls.HDRecord{}
+		fieldCount = uls.HDFieldCount
 	case "HS":
+		ulsDatabase = &uls.HSRecord{}
 		fieldCount = uls.HSFieldCount
 	case "LA":
+		ulsDatabase = &uls.LARecord{}
 		fieldCount = uls.LAFieldCount
 	case "SC":
+		ulsDatabase = &uls.SCRecord{}
 		fieldCount = uls.SCFieldCount
 	case "SF":
+		ulsDatabase = &uls.SFRecord{}
 		fieldCount = uls.SFFieldCount
+	case "VC":
+		ulsDatabase = &uls.VCRecord{}
+		fieldCount = uls.VCFieldCount
 	default:
 		return 0, fmt.Errorf("unknown table code: %s", tableCode)
 	}
@@ -197,17 +185,28 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 	}
 	defer stmt.Close()
 
-	recordReader := uls.NewDATRecordReader(tableCode, fieldCount, datFile)
+	recordReader := uls.NewDATRecordReader(tableCode, datFile)
 
 	for {
-		fields, err := recordReader.Read()
+		rawFields, err := recordReader.Read()
 		if err != nil {
 			if err == io.EOF {
 				break
 			}
 			return 0, fmt.Errorf("failed to read record #%d: %w", recordCount+1, err)
 		}
-		_, err = stmt.ExecContext(ctx, fieldsToArgs(fields)...)
+
+		err = ulsDatabase.FromStrings(rawFields)
+		if err != nil {
+			return 0, fmt.Errorf("failed to parse record #%d: %w", recordCount+1, err)
+		}
+
+		values := []interface{}{}
+		for _, v := range ulsDatabase.Fields() {
+			values = append(values, v)
+		}
+
+		_, err = stmt.ExecContext(ctx, values...)
 		if err != nil {
 			tx.Rollback()
 			return 0, fmt.Errorf("failed to insert record: %w", err)
@@ -215,41 +214,5 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 		recordCount++
 	}
 
-	return recordCount, nil
-}
-
-func insertLineBasedFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, ulsDatabase uls.ULSDatabase) (int, error) {
-	recordCount := 0
-	reader := bufio.NewReader(datFile)
-	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", len(ulsDatabase.Fields())), ","))
-	stmt, err := tx.Prepare(insertSQL)
-	if err != nil {
-		return 0, fmt.Errorf("failed to prepare statement: %w", err)
-	}
-	defer stmt.Close()
-	for {
-		line, err := reader.ReadString('\n')
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			return recordCount, fmt.Errorf("failed to read line: %w", err)
-		}
-		err = ulsDatabase.FromLine(strings.TrimSuffix(line, "\r"))
-		if err != nil {
-			return recordCount, fmt.Errorf("failed to parse line: %w", err)
-		}
-
-		values := []interface{}{}
-		for _, v := range ulsDatabase.Fields() {
-			values = append(values, v)
-		}
-		_, err = stmt.ExecContext(ctx, values...)
-		if err != nil {
-			tx.Rollback()
-			return recordCount, fmt.Errorf("failed to insert record: %w", err)
-		}
-		recordCount++
-	}
 	return recordCount, nil
 }

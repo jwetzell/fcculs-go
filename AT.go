@@ -5,7 +5,6 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"log/slog"
-	"strings"
 )
 
 type ATRecord struct {
@@ -20,35 +19,30 @@ type ATRecord struct {
 	AttachmentActionPerformed sql.NullString
 }
 
-func (r *ATRecord) FromLine(line string) error {
-	parts := strings.Split(line, "|")
+func (r *ATRecord) FromStrings(rawFields []string) error {
+	if len(rawFields) != ATFieldCount && len(rawFields) != ATFieldCount+1 {
+		return fmt.Errorf("expected %d or %d fields, got %d", ATFieldCount, ATFieldCount+1, len(rawFields))
+	}
 
 	fields := make([]string, ATFieldCount)
 
-	fields[0] = parts[0]
-	fields[1] = parts[1]
-	fields[2] = parts[2]
-	fields[3] = parts[3]
-	fields[4] = parts[4]
-	if len(parts) == 10 {
-		slog.Debug("broken record encountered", "parts", parts)
-		fields[5] = parts[5] + "|" + parts[6]
-		fields[6] = parts[7]
-		fields[7] = parts[8]
-		fields[8] = parts[9]
+	fields[0] = rawFields[0]
+	fields[1] = rawFields[1]
+	fields[2] = rawFields[2]
+	fields[3] = rawFields[3]
+	fields[4] = rawFields[4]
+	if len(rawFields) == 10 {
+		slog.Debug("broken record encountered", "rawFields", rawFields)
+		fields[5] = rawFields[5] + "|" + rawFields[6]
+		fields[6] = rawFields[7]
+		fields[7] = rawFields[8]
+		fields[8] = rawFields[9]
 		slog.Debug("broken record corrected", "fields", fields)
 	} else {
-		fields[5] = parts[5]
-		fields[6] = parts[6]
-		fields[7] = parts[7]
-		fields[8] = parts[8]
-	}
-	return r.FromFields(fields)
-}
-
-func (r *ATRecord) FromFields(fields []string) error {
-	if len(fields) < ATFieldCount {
-		return fmt.Errorf("expected %d fields, got %d", ATFieldCount, len(fields))
+		fields[5] = rawFields[5]
+		fields[6] = rawFields[6]
+		fields[7] = rawFields[7]
+		fields[8] = rawFields[8]
 	}
 
 	if fields[0] != "AT" {

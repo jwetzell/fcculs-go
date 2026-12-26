@@ -20,26 +20,27 @@ type VCRecord struct {
 func (r *VCRecord) FromLine(line string) error {
 	parts := strings.Split(strings.TrimSpace(line), "|")
 
-	fields := make([]string, VCFieldCount)
-
-	fields[0] = parts[0]
-	fields[1] = parts[1]
-	fields[2] = parts[2]
-	fields[3] = parts[3]
-	fields[4] = parts[4]
-	if len(parts) == 7 {
-		slog.Debug("broken record encountered", "parts", parts)
-		fields[5] = parts[5] + "|" + parts[6]
-		slog.Debug("broken record corrected", "fields", fields)
-	} else {
-		fields[5] = parts[5]
-	}
-	return r.FromFields(fields)
+	return r.FromStrings(parts)
 }
 
-func (r *VCRecord) FromFields(fields []string) error {
-	if len(fields) < VCFieldCount {
-		return fmt.Errorf("expected %d fields, got %d", VCFieldCount, len(fields))
+func (r *VCRecord) FromStrings(rawFields []string) error {
+	if len(rawFields) != VCFieldCount && len(rawFields) != VCFieldCount+1 {
+		return fmt.Errorf("expected %d or %d fields, got %d", VCFieldCount, VCFieldCount+1, len(rawFields))
+	}
+
+	fields := make([]string, VCFieldCount)
+
+	fields[0] = rawFields[0]
+	fields[1] = rawFields[1]
+	fields[2] = rawFields[2]
+	fields[3] = rawFields[3]
+	fields[4] = rawFields[4]
+	if len(rawFields) == 7 {
+		slog.Debug("broken record encountered", "rawFields", rawFields)
+		fields[5] = rawFields[5] + "|" + rawFields[6]
+		slog.Debug("broken record corrected", "fields", fields)
+	} else {
+		fields[5] = rawFields[5]
 	}
 
 	if fields[0] != "VC" {

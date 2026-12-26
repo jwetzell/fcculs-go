@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -26,8 +27,8 @@ type AMRecord struct {
 	TrusteeName              sql.NullString
 }
 
-func (r *AMRecord) FromFields(fields []string) error {
-	if len(fields) < AMFieldCount {
+func (r *AMRecord) FromStrings(fields []string) error {
+	if len(fields) != AMFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", AMFieldCount, len(fields))
 	}
 
@@ -64,4 +65,27 @@ func (r *AMRecord) FromFields(fields []string) error {
 	r.PreviousOperatorClass = fieldToString(fields[16])
 	r.TrusteeName = fieldToString(fields[17])
 	return nil
+}
+
+func (r AMRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNum,
+		r.EBFNumber,
+		r.Callsign,
+		r.OperatorClass,
+		r.GroupCode,
+		r.RegionCode,
+		r.TrusteeCallsign,
+		r.TrusteeIndicator,
+		r.PhysicianCertification,
+		r.VESignature,
+		r.SystematicCallsignChange,
+		r.VanityCallsignChange,
+		r.VanityRelationship,
+		r.PreviousCallsign,
+		r.PreviousOperatorClass,
+		r.TrusteeName,
+	}
 }

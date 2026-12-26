@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -38,8 +39,8 @@ type ENRecord struct {
 	LinkedCallsign         sql.NullString
 }
 
-func (r *ENRecord) FromFields(fields []string) error {
-	if len(fields) < ENFieldCount {
+func (r *ENRecord) FromStrings(fields []string) error {
+	if len(fields) != ENFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", ENFieldCount, len(fields))
 	}
 
@@ -88,4 +89,39 @@ func (r *ENRecord) FromFields(fields []string) error {
 
 	r.LinkedCallsign = fieldToString(fields[29])
 	return nil
+}
+
+func (r ENRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.EBFNumber,
+		r.CallSign,
+		r.EntityType,
+		r.LicenseeId,
+		r.EntityName,
+		r.FirstName,
+		r.MI,
+		r.LastName,
+		r.Suffix,
+		r.Phone,
+		r.Fax,
+		r.Email,
+		r.StreetAddress,
+		r.City,
+		r.State,
+		r.ZipCode,
+		r.PoBox,
+		r.AttentionLine,
+		r.Sgin,
+		r.Frn,
+		r.ApplicantTypeCode,
+		r.ApplicantTypeOther,
+		r.StatusCode,
+		r.StatusDate,
+		r.LicCategoryCode,
+		r.LinkedLicenseId,
+		r.LinkedCallsign,
+	}
 }

@@ -7,16 +7,14 @@ import (
 	"strings"
 )
 
-func NewDATRecordReader(recordType string, fieldCount int, f io.ReadSeeker) *datRecordReader {
+func NewDATRecordReader(recordType string, f io.ReadSeeker) *datRecordReader {
 	return &datRecordReader{
 		recordType: recordType,
-		fieldCount: fieldCount,
 		file:       f,
 	}
 }
 
 type datRecordReader struct {
-	fieldCount int
 	file       io.ReadSeeker
 	reader     *bufio.Reader
 	recordType string
@@ -34,30 +32,30 @@ func (r *datRecordReader) Read() ([]string, error) {
 	if r.reader == nil {
 		r.reader = bufio.NewReader(r.file)
 	}
-	fields := make([]string, r.fieldCount)
-	for i := 0; i < r.fieldCount; i++ {
+	fields := make([]string, 0)
+
+	// TOOO(jwetzell): probably some duplicate logic here but this needs to be generic enough to handle even broken records
+	for {
 		fieldBytes, err := r.reader.ReadBytes('|')
 		if err != nil {
 			if err == io.EOF {
-				if i < r.fieldCount-1 {
-					return nil, fmt.Errorf("unexpected EOF")
-				} else {
-					r.eof = true
-				}
+				r.eof = true
 			} else {
 				return nil, err
 			}
 		}
+		if r.eof {
+			fields = append(fields, strings.TrimSuffix(string(fieldBytes), "\r\n"))
+			break
+		}
+
 		fieldStr := string(fieldBytes[:len(fieldBytes)-1])
 
-		if i == 0 && fieldStr != r.recordType {
+		if len(fields) == 0 && fieldStr != r.recordType {
 			return nil, fmt.Errorf("unexpected record type: %s", fieldStr)
 		}
 
-		if i == len(fields)-1 {
-			fieldStr = strings.TrimSuffix(fieldStr, r.recordType)
-			fieldStr = strings.TrimSuffix(fieldStr, "\r\n")
-
+		if strings.HasSuffix(fieldStr, fmt.Sprintf("\r\n%s", r.recordType)) {
 			if !r.eof {
 				bufferedOffset, err := r.file.Seek(0, io.SeekCurrent)
 				if err != nil {
@@ -71,10 +69,12 @@ func (r *datRecordReader) Read() ([]string, error) {
 				}
 				r.reader.Reset(r.file)
 			}
+			fieldStr = strings.TrimSuffix(fieldStr, r.recordType)
+			fieldStr = strings.TrimSuffix(fieldStr, "\r\n")
+			fields = append(fields, fieldStr)
+			break
 		}
-
-		fields[i] = fieldStr
-		// fmt.Printf("Read field %d: %s (len %d)\n", i, fields[i], len(fields[i]))
+		fields = append(fields, fieldStr)
 	}
 
 	return fields, nil

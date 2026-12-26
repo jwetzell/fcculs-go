@@ -5,7 +5,6 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"log/slog"
-	"strings"
 )
 
 type HDRecord struct {
@@ -70,40 +69,31 @@ type HDRecord struct {
 	PaymentCert900            sql.NullString
 }
 
-func (r *HDRecord) FromLine(line string) error {
-	parts := strings.Split(strings.TrimSpace(line), "|")
-
+func (r *HDRecord) FromStrings(rawFields []string) error {
+	if len(rawFields) != HDFieldCount && len(rawFields) != HDFieldCount+1 {
+		return fmt.Errorf("expected %d or %d fields, got %d", HDFieldCount, HDFieldCount+1, len(rawFields))
+	}
 	fields := make([]string, HDFieldCount)
 
-	if len(parts) == 60 {
-		slog.Debug("broken record encountered", "parts", parts)
+	if len(rawFields) == 60 {
+		slog.Debug("broken record encountered", "rawFields", rawFields)
 		// NOTE(jwetzell): lookup by UniqueSystemIdentifier
-		if parts[1] == "13141547" {
+		if rawFields[1] == "13141547" {
 			for i := 0; i < 33; i++ {
-				fields[i] = parts[i]
+				fields[i] = rawFields[i]
 			}
-			fields[34] = parts[34] + "|" + parts[35]
+			fields[34] = rawFields[34] + "|" + rawFields[35]
 			for i := 36; i < HDFieldCount; i++ {
-				fields[i] = parts[i+1]
+				fields[i] = rawFields[i+1]
 			}
 			slog.Debug("broken record corrected", "fields", fields)
 		} else {
-			return fmt.Errorf("unhandled broken record: %s", line)
+			return fmt.Errorf("unhandled broken record: %v", rawFields)
 		}
 
 	} else {
-		// NOTE(jwetzell): normal record, just copy fields as-is
-		for i := 0; i < HDFieldCount; i++ {
-			fields[i] = parts[i]
-		}
-	}
-
-	return r.FromFields(fields)
-}
-
-func (r *HDRecord) FromFields(fields []string) error {
-	if len(fields) < HDFieldCount {
-		return fmt.Errorf("expected %d fields, got %d", HDFieldCount, len(fields))
+		// NOTE(jwetzell): normal record
+		fields = rawFields
 	}
 
 	if fields[0] != "HD" {

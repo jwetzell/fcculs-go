@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -14,8 +15,8 @@ type HSRecord struct {
 	Code                   sql.NullString
 }
 
-func (r *HSRecord) FromFields(fields []string) error {
-	if len(fields) < HSFieldCount {
+func (r *HSRecord) FromStrings(fields []string) error {
+	if len(fields) != HSFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", HSFieldCount, len(fields))
 	}
 
@@ -35,4 +36,15 @@ func (r *HSRecord) FromFields(fields []string) error {
 	r.LogDate = fieldToString(fields[4])
 	r.Code = fieldToString(fields[5])
 	return nil
+}
+
+func (r HSRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.Callsign,
+		r.LogDate,
+		r.Code,
+	}
 }

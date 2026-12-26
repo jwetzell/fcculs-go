@@ -2,6 +2,7 @@ package uls
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"fmt"
 )
 
@@ -17,8 +18,8 @@ type SCRecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *SCRecord) FromFields(fields []string) error {
-	if len(fields) < SCFieldCount {
+func (r *SCRecord) FromStrings(fields []string) error {
+	if len(fields) != SCFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", SCFieldCount, len(fields))
 	}
 
@@ -44,4 +45,18 @@ func (r *SCRecord) FromFields(fields []string) error {
 	r.StatusCode = fieldToString(fields[7])
 	r.StatusDate = fieldToString(fields[8])
 	return nil
+}
+
+func (r SCRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.EBFNumber,
+		r.Callsign,
+		r.SpecialConditionType,
+		r.SpecialConditionCode,
+		r.StatusCode,
+		r.StatusDate,
+	}
 }
