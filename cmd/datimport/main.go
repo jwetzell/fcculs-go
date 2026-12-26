@@ -61,7 +61,7 @@ func main() {
 	}
 	defer datFile.Close()
 
-	tableSQLInfo, ok := uls.TableData[tableCode]
+	tableSQLInfo, ok := uls.PubAccTableData[tableCode]
 	if !ok {
 		slog.Error("unknown table code", "table", tableCode)
 		return

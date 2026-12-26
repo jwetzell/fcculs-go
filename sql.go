@@ -5,7 +5,9 @@ type tableInfo struct {
 	Indexes    []string
 }
 
-var TableData = map[string]tableInfo{
+// This data is a cleaned up version of [the FCC public access database definitions](https://www.fcc.gov/sites/default/files/public_access_database_definitions_sql_20250417.txt)
+// TODO(jwetzell): add appropriate indexes for each table
+var PubAccTableData = map[string]tableInfo{
 	"A2": {
 		ColumnDefs: `(
 	record_type					char(2)         NULL,
