@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  importdir:
+    method: none
+    sources: ['{{.DIR}}/*.dat']
+    cmds:
+      - for: sources
+        task: datimport
+        vars:
+          DAT: "{{.ITEM}}"
+          DATABASE: "{{.DATABASE}}"
+          TABLE: '{{.ITEM | base | replace ".dat" ""}}'
+          TRUNCATE: "{{.TRUNCATE}}"
+  datimport:
+    desc: Import data from .dat file into SQLite database
+    cmds:
+      - go run ./cmd/datimport -dat {{.DAT}} -db {{.DATABASE}} -table {{.TABLE}} {{if eq (toString .TRUNCATE) "true"}}-truncate{{end}}
+  ulsfetch:
+    desc: Fetch ULS data file
+    cmds:
+      - rm -r {{.OUT}} || true
+      - go run ./cmd/ulsfetch --file {{.FILE}} --out {{.OUT}}

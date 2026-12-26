@@ -2,38 +2,6 @@
 
 version: '3'
 
-vars:
-  GREETING: Hello, world!
-
-tasks:
-  importdir:
-    method: none
-    sources: ['{{.DIR}}/*.dat']
-    cmds:
-      - for: sources
-        task: datimport
-        vars:
-          DAT_PATH: "{{.ITEM}}"
-          DB_PATH: "{{.DATABASE}}"
-          DB_TABLE: '{{.ITEM | base | replace ".dat" ""}}'
-          TRUNCATE: "{{.TRUNCATE}}"
-  datimport:
-    desc: Import data from .dat file into SQLite database
-    cmds:
-      - go run ./cmd/datimport -dat {{.DAT_PATH}} -db {{.DB_PATH}} -table {{.DB_TABLE}} {{if eq (toString .TRUNCATE) "true"}}-truncate{{end}}
-  a_amat:
-    desc: Build up-to-date Amateur Radio Service application database
-    cmds:
-      - task: importdir
-        vars:
-          DIR: "a_amat"
-          DATABASE: "a_amat.db"
-          TRUNCATE: true
-  l_amat:
-    desc: Build up-to-date Amateur Radio Service licensed database
-    cmds:
-      - task: importdir
-        vars:
-          DIR: "l_amat"
-          DATABASE: "l_amat.db"
-          TRUNCATE: true
+includes:
+  a_amat: ./Taskfiles/a_amat.yml
+  l_amat: ./Taskfiles/l_amat.yml

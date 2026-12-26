@@ -1,0 +1,111 @@
+version: '3'
+
+includes:
+  util: ./util.yml
+
+tasks:
+  complete:
+    desc: Build up-to-date Amateur Radio Service application database
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "complete/a_amat.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: true
+  sat:
+    desc: import Saturday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_sat.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  sun:
+    desc: import Sunday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_sun.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  mon:
+    desc: import Monday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_mon.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  tue:
+    desc: import Tuesday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_tue.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  wed:
+    desc: import Wednesday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_wed.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  thu:
+    desc: import Thursday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_thu.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  fri:
+    desc: import Friday updates
+    deps:
+      - task: util:ulsfetch
+        vars:
+          FILE: "daily/a_am_fri.zip"
+          OUT: "a_amat"
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: false
+  
