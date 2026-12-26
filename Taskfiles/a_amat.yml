@@ -4,6 +4,14 @@ includes:
   util: ./util.yml
 
 tasks:
+  complete:local:
+    desc: Build up-to-date Amateur Radio Service application database
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_amat"
+          DATABASE: "a_amat.db"
+          TRUNCATE: true
   complete:
     desc: Build up-to-date Amateur Radio Service application database
     deps:
