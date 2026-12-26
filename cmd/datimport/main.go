@@ -73,7 +73,7 @@ func main() {
 	}
 	defer db.Close()
 
-	createTableDDL := fmt.Sprintf("CREATE TABLE IF NOT EXISTS %s %s", dbTable, tableSQLInfo.CreateTableDDL)
+	createTableDDL := fmt.Sprintf("CREATE TABLE IF NOT EXISTS %s %s", dbTable, tableSQLInfo.ColumnDefs)
 
 	_, err = db.ExecContext(ctx, createTableDDL)
 	if err != nil {
