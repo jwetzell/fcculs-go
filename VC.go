@@ -1,17 +1,40 @@
 package uls
 
 import (
+	"database/sql"
+	"database/sql/driver"
 	"fmt"
-	"strconv"
+	"log/slog"
+	"strings"
 )
 
 type VCRecord struct {
-	RecordType             string
-	UniqueSystemIdentifier int
-	ULSFileNum             string
-	EBFNumber              string
-	RequestedSequence      int
-	CallsignRequested      string
+	RecordType             sql.NullString
+	UniqueSystemIdentifier sql.NullInt64
+	ULSFileNumber          sql.NullString
+	EBFNumber              sql.NullString
+	RequestSequence        sql.NullInt64
+	CallsignRequested      sql.NullString
+}
+
+func (r *VCRecord) FromLine(line string) error {
+	parts := strings.Split(strings.TrimSpace(line), "|")
+
+	fields := make([]string, VCFieldCount)
+
+	fields[0] = parts[0]
+	fields[1] = parts[1]
+	fields[2] = parts[2]
+	fields[3] = parts[3]
+	fields[4] = parts[4]
+	if len(parts) == 7 {
+		slog.Debug("broken record encountered", "parts", parts)
+		fields[5] = parts[5] + "|" + parts[6]
+		slog.Debug("broken record corrected", "fields", fields)
+	} else {
+		fields[5] = parts[5]
+	}
+	return r.FromFields(fields)
 }
 
 func (r *VCRecord) FromFields(fields []string) error {
@@ -23,21 +46,31 @@ func (r *VCRecord) FromFields(fields []string) error {
 		return fmt.Errorf("expected record type VC, got %s", fields[0])
 	}
 
-	r.RecordType = fields[0]
+	r.RecordType = fieldToString(fields[0])
 	var err error
-	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	r.UniqueSystemIdentifier, err = fieldToInt64(fields[1])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNum = fields[2]
-	r.EBFNumber = fields[3]
-	field4Int, err := strconv.Atoi(fields[4])
+	r.ULSFileNumber = fieldToString(fields[2])
+	r.EBFNumber = fieldToString(fields[3])
+	r.RequestSequence, err = fieldToInt64(fields[4])
 	if err != nil {
-		return fmt.Errorf("invalid RequestedSequence: %v", err)
+		return fmt.Errorf("invalid RequestSequence: %v", err)
 	}
-	r.RequestedSequence = field4Int
 
-	r.CallsignRequested = fields[5]
+	r.CallsignRequested = fieldToString(fields[5])
 	return nil
+}
+
+func (r *VCRecord) Fields() []driver.Valuer {
+	return []driver.Valuer{
+		r.RecordType,
+		r.UniqueSystemIdentifier,
+		r.ULSFileNumber,
+		r.EBFNumber,
+		r.RequestSequence,
+		r.CallsignRequested,
+	}
 }

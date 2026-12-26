@@ -1,22 +1,22 @@
 package uls
 
 import (
+	"database/sql"
 	"fmt"
-	"strconv"
 )
 
 type SFRecord struct {
-	RecordType             string
-	UniqueSystemIdentifier int
-	ULSFileNumber          string
-	EBFNumber              string
-	Callsign               string
-	LicFreeformCondType    string
-	UniqueLicFreeformID    int
-	SequenceNumber         int
-	LicFreeformCondition   string
-	StatusCode             string
-	StatusDate             string
+	RecordType             sql.NullString
+	UniqueSystemIdentifier sql.NullInt64
+	ULSFileNumber          sql.NullString
+	EBFNumber              sql.NullString
+	Callsign               sql.NullString
+	LicFreeformCondType    sql.NullString
+	UniqueLicFreeformId    sql.NullInt64
+	SequenceNumber         sql.NullInt64
+	LicFreeformCondition   sql.NullString
+	StatusCode             sql.NullString
+	StatusDate             sql.NullString
 }
 
 func (r *SFRecord) FromFields(fields []string) error {
@@ -28,30 +28,28 @@ func (r *SFRecord) FromFields(fields []string) error {
 		return fmt.Errorf("expected record type SF, got %s", fields[0])
 	}
 
-	r.RecordType = fields[0]
+	r.RecordType = fieldToString(fields[0])
 	var err error
-	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	r.UniqueSystemIdentifier, err = fieldToInt64(fields[1])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNumber = fields[2]
-	r.EBFNumber = fields[3]
-	r.Callsign = fields[4]
-	r.LicFreeformCondType = fields[5]
-	field6Int, err := strconv.Atoi(fields[6])
+	r.ULSFileNumber = fieldToString(fields[2])
+	r.EBFNumber = fieldToString(fields[3])
+	r.Callsign = fieldToString(fields[4])
+	r.LicFreeformCondType = fieldToString(fields[5])
+	r.UniqueLicFreeformId, err = fieldToInt64(fields[6])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueLicFreeformID: %v", err)
 	}
-	r.UniqueLicFreeformID = field6Int
-	field7Int, err := strconv.Atoi(fields[7])
+	r.SequenceNumber, err = fieldToInt64(fields[7])
 	if err != nil {
 		return fmt.Errorf("invalid SequenceNumber: %v", err)
 	}
-	r.SequenceNumber = field7Int
 
-	r.LicFreeformCondition = fields[8]
-	r.StatusCode = fields[9]
-	r.StatusDate = fields[10]
+	r.LicFreeformCondition = fieldToString(fields[8])
+	r.StatusCode = fieldToString(fields[9])
+	r.StatusDate = fieldToString(fields[10])
 	return nil
 }

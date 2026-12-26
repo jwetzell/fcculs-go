@@ -1,42 +1,42 @@
 package uls
 
 import (
+	"database/sql"
 	"fmt"
-	"strconv"
 )
 
 type ADRecord struct {
-	RecordType                   string
-	UniqueSystemIdentifier       int
-	ULSFileNum                   string
-	EBFNumber                    string
-	ApplicationPurpose           string
-	ApplicationStatus            string
-	ApplicationFeeExempt         string
-	RegulatoryFeeExempt          string
-	Source                       string
-	RequestedExpirationDateMmdd  string
-	ReceiptDate                  string
-	NotificationCode             string
-	NotificationDate             string
-	ExpandingAreaOrContour       string
-	ChangeType                   string
-	OriginalApplicationPurpose   string
-	RequestingAWaiver            string
-	HowManyWaiversRequested      int
-	AnyAttachments               string
-	NumberOfRequestedSIDs        int
-	FeeControlNum                string
-	DateEntered                  string
-	Reason                       string
-	FrequencyCoordinationIndicat string
-	EmergencySta                 string
-	OverallChangeType            string
-	SlowGrowthInd                string
-	PreviousWaiver               string
-	WaiverDeferralFee            string
-	HasTermPendingInd            string
-	UseOfService                 string
+	RecordType                   sql.NullString
+	UniqueSystemIdentifier       sql.NullInt64
+	ULSFileNumber                sql.NullString
+	EBFNumber                    sql.NullString
+	ApplicationPurpose           sql.NullString
+	ApplicationStatus            sql.NullString
+	ApplicationFeeExempt         sql.NullString
+	RegulatoryFeeExempt          sql.NullString
+	Source                       sql.NullString
+	RequestedExpirationDateMMDD  sql.NullString
+	ReceiptDate                  sql.NullString
+	NotificationCode             sql.NullString
+	NotificationDate             sql.NullString
+	ExpandingAreaOrContour       sql.NullString
+	ChangeType                   sql.NullString
+	OriginalApplicationPurpose   sql.NullString
+	RequestingAWaiver            sql.NullString
+	HowManyWaiversRequested      sql.NullInt64
+	AnyAttachments               sql.NullString
+	NumberOfRequestedSIDs        sql.NullInt64
+	FeeControlNum                sql.NullString
+	DateEntered                  sql.NullString
+	Reason                       sql.NullString
+	FrequencyCoordinationIndicat sql.NullString
+	EmergencySta                 sql.NullString
+	OverallChangeType            sql.NullString
+	SlowGrowthInd                sql.NullString
+	PreviousWaiver               sql.NullString
+	WaiverDeferralFee            sql.NullString
+	HasTermPendingInd            sql.NullString
+	UseOfService                 sql.NullString
 }
 
 func (r *ADRecord) FromFields(fields []string) error {
@@ -48,49 +48,47 @@ func (r *ADRecord) FromFields(fields []string) error {
 		return fmt.Errorf("expected record type AD, got %s", fields[0])
 	}
 
-	r.RecordType = fields[0]
+	r.RecordType = fieldToString(fields[0])
 	var err error
-	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	r.UniqueSystemIdentifier, err = fieldToInt64(fields[1])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNum = fields[2]
-	r.EBFNumber = fields[3]
-	r.ApplicationPurpose = fields[4]
-	r.ApplicationStatus = fields[5]
-	r.ApplicationFeeExempt = fields[6]
-	r.RegulatoryFeeExempt = fields[7]
-	r.Source = fields[8]
-	r.RequestedExpirationDateMmdd = fields[9]
-	r.ReceiptDate = fields[10]
-	r.NotificationCode = fields[11]
-	r.NotificationDate = fields[12]
-	r.ExpandingAreaOrContour = fields[13]
-	r.ChangeType = fields[14]
-	r.OriginalApplicationPurpose = fields[15]
-	r.RequestingAWaiver = fields[16]
-	field17Int, err := strconv.Atoi(fields[17])
+	r.ULSFileNumber = fieldToString(fields[2])
+	r.EBFNumber = fieldToString(fields[3])
+	r.ApplicationPurpose = fieldToString(fields[4])
+	r.ApplicationStatus = fieldToString(fields[5])
+	r.ApplicationFeeExempt = fieldToString(fields[6])
+	r.RegulatoryFeeExempt = fieldToString(fields[7])
+	r.Source = fieldToString(fields[8])
+	r.RequestedExpirationDateMMDD = fieldToString(fields[9])
+	r.ReceiptDate = fieldToString(fields[10])
+	r.NotificationCode = fieldToString(fields[11])
+	r.NotificationDate = fieldToString(fields[12])
+	r.ExpandingAreaOrContour = fieldToString(fields[13])
+	r.ChangeType = fieldToString(fields[14])
+	r.OriginalApplicationPurpose = fieldToString(fields[15])
+	r.RequestingAWaiver = fieldToString(fields[16])
+	r.HowManyWaiversRequested, err = fieldToInt64(fields[17])
 	if err != nil {
 		return fmt.Errorf("invalid HowManyWaiversRequested: %v", err)
 	}
-	r.HowManyWaiversRequested = field17Int
-	r.AnyAttachments = fields[18]
-	field19Int, err := strconv.Atoi(fields[19])
+	r.AnyAttachments = fieldToString(fields[18])
+	r.NumberOfRequestedSIDs, err = fieldToInt64(fields[19])
 	if err != nil {
 		return fmt.Errorf("invalid NumberOfRequestedSIDs: %v", err)
 	}
-	r.NumberOfRequestedSIDs = field19Int
-	r.FeeControlNum = fields[20]
-	r.DateEntered = fields[21]
-	r.Reason = fields[22]
-	r.FrequencyCoordinationIndicat = fields[23]
-	r.EmergencySta = fields[24]
-	r.OverallChangeType = fields[25]
-	r.SlowGrowthInd = fields[26]
-	r.PreviousWaiver = fields[27]
-	r.WaiverDeferralFee = fields[28]
-	r.HasTermPendingInd = fields[29]
-	r.UseOfService = fields[30]
+	r.FeeControlNum = fieldToString(fields[20])
+	r.DateEntered = fieldToString(fields[21])
+	r.Reason = fieldToString(fields[22])
+	r.FrequencyCoordinationIndicat = fieldToString(fields[23])
+	r.EmergencySta = fieldToString(fields[24])
+	r.OverallChangeType = fieldToString(fields[25])
+	r.SlowGrowthInd = fieldToString(fields[26])
+	r.PreviousWaiver = fieldToString(fields[27])
+	r.WaiverDeferralFee = fieldToString(fields[28])
+	r.HasTermPendingInd = fieldToString(fields[29])
+	r.UseOfService = fieldToString(fields[30])
 	return nil
 }

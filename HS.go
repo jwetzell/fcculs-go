@@ -1,17 +1,17 @@
 package uls
 
 import (
+	"database/sql"
 	"fmt"
-	"strconv"
 )
 
 type HSRecord struct {
-	RecordType             string
-	UniqueSystemIdentifier int
-	ULSFileNum             string
-	Callsign               string
-	LogDate                string
-	Code                   string
+	RecordType             sql.NullString
+	UniqueSystemIdentifier sql.NullInt64
+	ULSFileNumber          sql.NullString
+	Callsign               sql.NullString
+	LogDate                sql.NullString
+	Code                   sql.NullString
 }
 
 func (r *HSRecord) FromFields(fields []string) error {
@@ -23,16 +23,16 @@ func (r *HSRecord) FromFields(fields []string) error {
 		return fmt.Errorf("expected record type HS, got %s", fields[0])
 	}
 
-	r.RecordType = fields[0]
+	r.RecordType = fieldToString(fields[0])
 	var err error
-	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	r.UniqueSystemIdentifier, err = fieldToInt64(fields[1])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
 
-	r.ULSFileNum = fields[2]
-	r.Callsign = fields[3]
-	r.LogDate = fields[4]
-	r.Code = fields[5]
+	r.ULSFileNumber = fieldToString(fields[2])
+	r.Callsign = fieldToString(fields[3])
+	r.LogDate = fieldToString(fields[4])
+	r.Code = fieldToString(fields[5])
 	return nil
 }

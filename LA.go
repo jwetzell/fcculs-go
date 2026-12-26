@@ -1,19 +1,19 @@
 package uls
 
 import (
+	"database/sql"
 	"fmt"
-	"strconv"
 )
 
 type LARecord struct {
-	RecordType             string
-	UniqueSystemIdentifier int
-	Callsign               *string
-	AttachmentCode         *string
-	AttachmentDesc         *string
-	AttachmentDate         *string
-	AttachmentFilename     *string
-	ActionPerformed        *string
+	RecordType             sql.NullString
+	UniqueSystemIdentifier sql.NullInt64
+	Callsign               sql.NullString
+	AttachmentCode         sql.NullString
+	AttachmentDesc         sql.NullString
+	AttachmentDate         sql.NullString
+	AttachmentFilename     sql.NullString
+	ActionPerformed        sql.NullString
 }
 
 func (r *LARecord) FromFields(fields []string) error {
@@ -25,17 +25,17 @@ func (r *LARecord) FromFields(fields []string) error {
 		return fmt.Errorf("expected record type LA, got %s", fields[0])
 	}
 
-	r.RecordType = fields[0]
+	r.RecordType = fieldToString(fields[0])
 	var err error
-	r.UniqueSystemIdentifier, err = strconv.Atoi(fields[1])
+	r.UniqueSystemIdentifier, err = fieldToInt64(fields[1])
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
-	r.Callsign = &fields[2]
-	r.AttachmentCode = &fields[3]
-	r.AttachmentDesc = &fields[4]
-	r.AttachmentDate = &fields[5]
-	r.AttachmentFilename = &fields[6]
-	r.ActionPerformed = &fields[7]
+	r.Callsign = fieldToString(fields[2])
+	r.AttachmentCode = fieldToString(fields[3])
+	r.AttachmentDesc = fieldToString(fields[4])
+	r.AttachmentDate = fieldToString(fields[5])
+	r.AttachmentFilename = fieldToString(fields[6])
+	r.ActionPerformed = fieldToString(fields[7])
 	return nil
 }

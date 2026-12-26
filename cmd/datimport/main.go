@@ -101,19 +101,19 @@ func main() {
 	// TODO(jwetzell): do this better
 	switch tableCode {
 	case "AT":
-		recordCount, err = insertATFile(ctx, datFile, dbTable, tx)
+		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.ATRecord{})
 		if err != nil {
 			slog.Error("failed to insert AT file", "err", err)
 			return
 		}
 	case "HD":
-		recordCount, err = insertHDFile(ctx, datFile, dbTable, tx)
+		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.HDRecord{})
 		if err != nil {
 			slog.Error("failed to insert HD file", "err", err)
 			return
 		}
 	case "VC":
-		recordCount, err = insertVCFile(ctx, datFile, dbTable, tx)
+		recordCount, err = insertLineBasedFile(ctx, datFile, dbTable, tx, &uls.VCRecord{})
 		if err != nil {
 			slog.Error("failed to insert VC file", "err", err)
 			return
@@ -218,10 +218,10 @@ func insertStandardDATFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 	return recordCount, nil
 }
 
-func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
+func insertLineBasedFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, ulsDatabase uls.ULSDatabase) (int, error) {
 	recordCount := 0
 	reader := bufio.NewReader(datFile)
-	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.ATFieldCount), ","))
+	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", len(ulsDatabase.Fields())), ","))
 	stmt, err := tx.Prepare(insertSQL)
 	if err != nil {
 		return 0, fmt.Errorf("failed to prepare statement: %w", err)
@@ -235,125 +235,16 @@ func insertATFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx
 			}
 			return recordCount, fmt.Errorf("failed to read line: %w", err)
 		}
-		parts := strings.Split(strings.TrimSuffix(line, "\r"), "|")
-
-		fields := make([]interface{}, uls.ATFieldCount)
-
-		fields[0] = parts[0]
-		fields[1] = parts[1]
-		fields[2] = parts[2]
-		fields[3] = parts[3]
-		fields[4] = parts[4]
-		if len(parts) == 10 {
-			slog.Warn("broken record encountered", "parts", parts)
-			fields[5] = parts[5] + "|" + parts[6]
-			fields[6] = parts[7]
-			fields[7] = parts[8]
-			fields[8] = parts[9]
-			slog.Warn("broken record corrected", "fields", fields)
-		} else {
-			fields[5] = parts[5]
-			fields[6] = parts[6]
-			fields[7] = parts[7]
-			fields[8] = parts[8]
-		}
-		_, err = stmt.ExecContext(ctx, fields...)
+		err = ulsDatabase.FromLine(strings.TrimSuffix(line, "\r"))
 		if err != nil {
-			tx.Rollback()
-			return recordCount, fmt.Errorf("failed to insert record: %w", err)
+			return recordCount, fmt.Errorf("failed to parse line: %w", err)
 		}
-		recordCount++
-	}
-	return recordCount, nil
-}
 
-func insertHDFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
-	recordCount := 0
-	reader := bufio.NewReader(datFile)
-	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.HDFieldCount), ","))
-	stmt, err := tx.Prepare(insertSQL)
-	if err != nil {
-		return 0, fmt.Errorf("failed to prepare statement: %w", err)
-	}
-	defer stmt.Close()
-	for {
-		line, err := reader.ReadString('\n')
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			return recordCount, fmt.Errorf("failed to read line: %w", err)
+		values := []interface{}{}
+		for _, v := range ulsDatabase.Fields() {
+			values = append(values, v)
 		}
-		parts := strings.Split(strings.TrimSpace(line), "|")
-
-		fields := make([]interface{}, uls.HDFieldCount)
-
-		if len(parts) == 60 {
-			slog.Warn("broken record encountered", "parts", parts)
-			// NOTE(jwetzell): lookup by UniqueSystemIdentifier
-			if parts[1] == "13141547" {
-				for i := 0; i < 33; i++ {
-					fields[i] = parts[i]
-				}
-				fields[34] = parts[34] + "|" + parts[35]
-				for i := 36; i < uls.HDFieldCount; i++ {
-					fields[i] = parts[i+1]
-				}
-				slog.Warn("broken record corrected", "fields", fields)
-			} else {
-				return 0, fmt.Errorf("unhandled broken record: %s", line)
-			}
-
-		} else {
-			// NOTE(jwetzell): normal record, just copy fields as-is
-			for i := 0; i < uls.HDFieldCount; i++ {
-				fields[i] = parts[i]
-			}
-		}
-		_, err = stmt.ExecContext(ctx, fields...)
-		if err != nil {
-			tx.Rollback()
-			return recordCount, fmt.Errorf("failed to insert record: %w", err)
-		}
-		recordCount++
-	}
-	return recordCount, nil
-}
-
-func insertVCFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx) (int, error) {
-	recordCount := 0
-	reader := bufio.NewReader(datFile)
-	insertSQL := fmt.Sprintf("INSERT INTO %s VALUES (%s)", dbTable, strings.TrimRight(strings.Repeat("?,", uls.VCFieldCount), ","))
-	stmt, err := tx.Prepare(insertSQL)
-	if err != nil {
-		return 0, fmt.Errorf("failed to prepare statement: %w", err)
-	}
-	defer stmt.Close()
-	for {
-		line, err := reader.ReadString('\n')
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			return recordCount, fmt.Errorf("failed to read line: %w", err)
-		}
-		parts := strings.Split(strings.TrimSpace(line), "|")
-
-		fields := make([]interface{}, uls.VCFieldCount)
-
-		fields[0] = parts[0]
-		fields[1] = parts[1]
-		fields[2] = parts[2]
-		fields[3] = parts[3]
-		fields[4] = parts[4]
-		if len(parts) == 7 {
-			slog.Warn("broken record encountered", "parts", parts)
-			fields[5] = parts[5] + "|" + parts[6]
-			slog.Warn("broken record corrected", "fields", fields)
-		} else {
-			fields[5] = parts[5]
-		}
-		_, err = stmt.ExecContext(ctx, fields...)
+		_, err = stmt.ExecContext(ctx, values...)
 		if err != nil {
 			tx.Rollback()
 			return recordCount, fmt.Errorf("failed to insert record: %w", err)
