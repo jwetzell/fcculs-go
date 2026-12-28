@@ -20,12 +20,14 @@ var datPath string
 var dbPath string
 var dbTable string
 var truncate bool
+var vacuum bool
 
 func init() {
 	flag.StringVar(&datPath, "dat", "", "path to .dat file")
 	flag.StringVar(&dbPath, "db", "", "path to database file")
 	flag.StringVar(&dbTable, "table", "", "database table name")
 	flag.BoolVar(&truncate, "truncate", false, "truncate table before importing")
+	flag.BoolVar(&vacuum, "vacuum", true, "vacuum database after importing")
 }
 
 func main() {
@@ -132,6 +134,14 @@ func main() {
 		return
 	}
 	slog.Info("finished creating all indexes")
+	if vacuum {
+		_, err = db.ExecContext(ctx, "VACUUM")
+		if err != nil {
+			slog.Error("failed to vacuum database", "err", err)
+			return
+		}
+		slog.Info("vacuumed database")
+	}
 }
 
 func insertULSDatabaseFile(ctx context.Context, datFile io.ReadSeeker, dbTable string, tx *sql.Tx, tableCode string) (int, error) {
