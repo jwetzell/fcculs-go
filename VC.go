@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"log/slog"
 	"strings"
 )
 
@@ -36,9 +35,7 @@ func (r *VCRecord) FromStrings(rawFields []string) error {
 	fields[3] = rawFields[3]
 	fields[4] = rawFields[4]
 	if len(rawFields) == 7 {
-		slog.Debug("broken record encountered", "rawFields", rawFields)
 		fields[5] = rawFields[5] + "|" + rawFields[6]
-		slog.Debug("broken record corrected", "fields", fields)
 	} else {
 		fields[5] = rawFields[5]
 	}

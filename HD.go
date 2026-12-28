@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"log/slog"
 )
 
 type HDRecord struct {
@@ -79,7 +78,6 @@ func (r *HDRecord) FromStrings(rawFields []string) error {
 		return fmt.Errorf("expected record type HD, got %s", rawFields[0])
 	}
 
-	slog.Debug("broken record encountered", "rawFields", rawFields)
 	// NOTE(jwetzell): lookup by UniqueSystemIdentifier
 	switch rawFields[1] {
 	// NOTE(jwetzell): records with a | in the CertifierTitle field

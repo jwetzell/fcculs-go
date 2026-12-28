@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"log/slog"
 )
 
 type ATRecord struct {
@@ -32,12 +31,10 @@ func (r *ATRecord) FromStrings(rawFields []string) error {
 	fields[3] = rawFields[3]
 	fields[4] = rawFields[4]
 	if len(rawFields) == 10 {
-		slog.Debug("broken record encountered", "rawFields", rawFields)
 		fields[5] = rawFields[5] + "|" + rawFields[6]
 		fields[6] = rawFields[7]
 		fields[7] = rawFields[8]
 		fields[8] = rawFields[9]
-		slog.Debug("broken record corrected", "fields", fields)
 	} else {
 		fields[5] = rawFields[5]
 		fields[6] = rawFields[6]
