@@ -70,34 +70,30 @@ type HDRecord struct {
 }
 
 func (r *HDRecord) FromStrings(rawFields []string) error {
-	if len(rawFields) != HDFieldCount && len(rawFields) != HDFieldCount+1 {
-		return fmt.Errorf("expected %d or %d fields, got %d", HDFieldCount, HDFieldCount+1, len(rawFields))
+	if len(rawFields) != HDFieldCount && len(rawFields) != 60 && len(rawFields) != 61 {
+		return fmt.Errorf("expected %d or %d or %d fields, got %d", HDFieldCount, 60, 61, len(rawFields))
 	}
 	fields := make([]string, HDFieldCount)
 
-	if len(rawFields) == 60 {
-		slog.Debug("broken record encountered", "rawFields", rawFields)
-		// NOTE(jwetzell): lookup by UniqueSystemIdentifier
-		if rawFields[1] == "13141547" {
-			for i := 0; i < 33; i++ {
-				fields[i] = rawFields[i]
-			}
-			fields[34] = rawFields[34] + "|" + rawFields[35]
-			for i := 36; i < HDFieldCount; i++ {
-				fields[i] = rawFields[i+1]
-			}
-			slog.Debug("broken record corrected", "fields", fields)
-		} else {
-			return fmt.Errorf("unhandled broken record: %v", rawFields)
-		}
-
-	} else {
-		// NOTE(jwetzell): normal record
-		fields = rawFields
+	if rawFields[0] != "HD" {
+		return fmt.Errorf("expected record type HD, got %s", rawFields[0])
 	}
 
-	if fields[0] != "HD" {
-		return fmt.Errorf("expected record type HD, got %s", fields[0])
+	slog.Debug("broken record encountered", "rawFields", rawFields)
+	// NOTE(jwetzell): lookup by UniqueSystemIdentifier
+	switch rawFields[1] {
+	// NOTE(jwetzell): records with a | in the CertifierTitle field
+	case "5311353", "13141547", "5194381", "5406201", "13141548", "16360837", "15609934", "16022581", "16027446":
+		copy(fields[0:34], rawFields[0:34])
+		fields[34] = rawFields[34] + "|" + rawFields[35]
+		copy(fields[36:], rawFields[37:])
+	// NOTE(jwetzell): records with a | in the CertifierLastName field
+	case "5106548":
+		copy(fields[0:32], rawFields[0:32])
+		fields[32] = rawFields[32] + "|" + rawFields[33] + "|" + rawFields[34]
+		copy(fields[33:], rawFields[35:])
+	default:
+		copy(fields, rawFields)
 	}
 
 	r.RecordType = fieldToString(fields[0])

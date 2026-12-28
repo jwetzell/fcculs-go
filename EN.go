@@ -39,13 +39,38 @@ type ENRecord struct {
 	LinkedCallsign         sql.NullString
 }
 
-func (r *ENRecord) FromStrings(fields []string) error {
-	if len(fields) != ENFieldCount {
-		return fmt.Errorf("expected %d fields, got %d", ENFieldCount, len(fields))
+func (r *ENRecord) FromStrings(rawFields []string) error {
+	if len(rawFields) != ENFieldCount && len(rawFields) != 31 && len(rawFields) != 32 && len(rawFields) != 36 {
+		return fmt.Errorf("expected %d or %d or %d or %d fields, got %d", ENFieldCount, 31, 32, 36, len(rawFields))
 	}
 
-	if fields[0] != "EN" {
-		return fmt.Errorf("expected record type EN, got %s", fields[0])
+	if rawFields[0] != "EN" {
+		return fmt.Errorf("expected record type EN, got %s", rawFields[0])
+	}
+
+	fields := make([]string, len(rawFields))
+
+	switch rawFields[1] {
+	case "5106548":
+		copy(fields[0:7], rawFields[0:7])
+		fields[7] = rawFields[7] + "|" + rawFields[8] + "|" + rawFields[9]
+		copy(fields[8:10], rawFields[10:12])
+		fields[10] = rawFields[12] + "|" + rawFields[13] + "|" + rawFields[14]
+		copy(fields[11:20], rawFields[15:24])
+		fields[20] = rawFields[24] + "|" + rawFields[25] + "|" + rawFields[26]
+		copy(fields[21:], rawFields[27:])
+	case "5199189":
+		copy(fields[0:20], rawFields[0:20])
+		fields[20] = rawFields[20] + "|" + rawFields[21]
+		copy(fields[21:], rawFields[22:])
+	case "5280832":
+		copy(fields[0:7], rawFields[0:7])
+		fields[7] = rawFields[7] + "|" + rawFields[8]
+		copy(fields[8:10], rawFields[9:11])
+		fields[10] = rawFields[11] + "|" + rawFields[12]
+		copy(fields[11:], rawFields[13:])
+	default:
+		copy(fields, rawFields)
 	}
 
 	r.RecordType = fieldToString(fields[0])
@@ -54,7 +79,6 @@ func (r *ENRecord) FromStrings(fields []string) error {
 	if err != nil {
 		return fmt.Errorf("invalid UniqueSystemIdentifier: %v", err)
 	}
-
 	r.ULSFileNumber = fieldToString(fields[2])
 	r.EBFNumber = fieldToString(fields[3])
 	r.CallSign = fieldToString(fields[4])
@@ -88,6 +112,7 @@ func (r *ENRecord) FromStrings(fields []string) error {
 	}
 
 	r.LinkedCallsign = fieldToString(fields[29])
+
 	return nil
 }
 

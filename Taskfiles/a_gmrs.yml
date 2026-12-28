@@ -1,0 +1,14 @@
+version: '3'
+
+includes:
+  util: ./util.yml
+
+tasks:
+  complete:local:
+    desc: Build up-to-date Amateur Radio Service licensed database
+    cmds:
+      - task: util:importdir
+        vars:
+          DIR: "a_gmrs"
+          DATABASE: "a_gmrs.db"
+          TRUNCATE: true

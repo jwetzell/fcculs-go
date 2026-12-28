@@ -5,3 +5,5 @@ version: '3'
 includes:
   a_amat: ./Taskfiles/a_amat.yml
   l_amat: ./Taskfiles/l_amat.yml
+  a_gmrs: ./Taskfiles/a_gmrs.yml
+  l_gmrs: ./Taskfiles/l_gmrs.yml
