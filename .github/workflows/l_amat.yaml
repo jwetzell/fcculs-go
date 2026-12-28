@@ -1,0 +1,31 @@
+name: Build weekly licensed amateur database
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux_amd64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: setup go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: "go.mod"
+      - name: Install Task
+        uses: go-task/setup-task@v2
+      - name: build commplete l_amat
+        run: |
+          task l_amat:complete
+      - name: zip database
+        run: |
+          zip l_amat.db.zip l_amat.db
+      - name: upload artifacts to release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: l_amat
+          draft: false
+          files: l_amat.db.zip
