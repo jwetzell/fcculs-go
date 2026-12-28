@@ -17,7 +17,7 @@ jobs:
           go-version-file: "go.mod"
       - name: Install Task
         uses: go-task/setup-task@v2
-      - name: build commplete l_amat
+      - name: build complete l_amat
         run: |
           task l_amat:complete
       - name: zip database
