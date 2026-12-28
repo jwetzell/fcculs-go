@@ -1,0 +1,32 @@
+name: Build weekly amateur radio applications database
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux_amd64:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+      - name: setup go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: "go.mod"
+      - name: Install Task
+        uses: go-task/setup-task@v2
+      - name: build complete a_amat
+        run: |
+          task a_amat:complete
+      - name: zip database
+        run: |
+          zip a_amat.db.zip a_amat.db
+      - name: upload artifacts to release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: a_amat
+          body: "SQLite version of a_amat FCC ULS database"
+          draft: false
+          files: a_amat.db.zip

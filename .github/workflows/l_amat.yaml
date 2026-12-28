@@ -1,4 +1,4 @@
-name: Build weekly licensed amateur database
+name: Build weekly amateur radio licenses database
 on:
   workflow_dispatch:
 
@@ -27,5 +27,6 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: l_amat
+          body: "SQLite version of l_amat FCC ULS database"
           draft: false
           files: l_amat.db.zip
