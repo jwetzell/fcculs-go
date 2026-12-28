@@ -6,7 +6,7 @@ permissions:
   contents: write
 
 jobs:
-  linux_amd64:
+  build_complete:
     runs-on: ubuntu-latest
     steps:
       - name: checkout
