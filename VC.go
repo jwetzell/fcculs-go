@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"fmt"
-	"strings"
 )
 
 type VCRecord struct {
@@ -16,13 +15,7 @@ type VCRecord struct {
 	CallsignRequested      sql.NullString
 }
 
-func (r *VCRecord) FromLine(line string) error {
-	parts := strings.Split(strings.TrimSpace(line), "|")
-
-	return r.FromStrings(parts)
-}
-
-func (r *VCRecord) FromStrings(rawFields []string) error {
+func (r *VCRecord) FromPipeDelimited(rawFields []string) error {
 	if len(rawFields) != VCFieldCount && len(rawFields) != VCFieldCount+1 {
 		return fmt.Errorf("expected %d or %d fields, got %d", VCFieldCount, VCFieldCount+1, len(rawFields))
 	}
@@ -62,7 +55,7 @@ func (r *VCRecord) FromStrings(rawFields []string) error {
 	return nil
 }
 
-func (r *VCRecord) Fields() []driver.Valuer {
+func (r *VCRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

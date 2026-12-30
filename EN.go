@@ -39,7 +39,7 @@ type ENRecord struct {
 	LinkedCallsign         sql.NullString
 }
 
-func (r *ENRecord) FromStrings(rawFields []string) error {
+func (r *ENRecord) FromPipeDelimited(rawFields []string) error {
 	if len(rawFields) != ENFieldCount && len(rawFields) != 31 && len(rawFields) != 32 && len(rawFields) != 36 {
 		return fmt.Errorf("expected %d or %d or %d or %d fields, got %d", ENFieldCount, 31, 32, 36, len(rawFields))
 	}
@@ -116,7 +116,7 @@ func (r *ENRecord) FromStrings(rawFields []string) error {
 	return nil
 }
 
-func (r ENRecord) Fields() []driver.Valuer {
+func (r ENRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

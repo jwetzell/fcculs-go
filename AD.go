@@ -40,7 +40,7 @@ type ADRecord struct {
 	UseOfService                 sql.NullString
 }
 
-func (r *ADRecord) FromStrings(fields []string) error {
+func (r *ADRecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != ADFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", ADFieldCount, len(fields))
 	}
@@ -94,7 +94,7 @@ func (r *ADRecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r ADRecord) Fields() []driver.Valuer {
+func (r ADRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

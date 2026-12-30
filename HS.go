@@ -15,7 +15,7 @@ type HSRecord struct {
 	Code                   sql.NullString
 }
 
-func (r *HSRecord) FromStrings(fields []string) error {
+func (r *HSRecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != HSFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", HSFieldCount, len(fields))
 	}
@@ -38,7 +38,7 @@ func (r *HSRecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r HSRecord) Fields() []driver.Valuer {
+func (r HSRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

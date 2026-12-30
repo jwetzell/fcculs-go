@@ -68,7 +68,7 @@ type HDRecord struct {
 	PaymentCert900            sql.NullString
 }
 
-func (r *HDRecord) FromStrings(rawFields []string) error {
+func (r *HDRecord) FromPipeDelimited(rawFields []string) error {
 	if len(rawFields) != HDFieldCount && len(rawFields) != 60 && len(rawFields) != 61 {
 		return fmt.Errorf("expected %d or %d or %d fields, got %d", HDFieldCount, 60, 61, len(rawFields))
 	}
@@ -165,7 +165,7 @@ func (r *HDRecord) FromStrings(rawFields []string) error {
 	return nil
 }
 
-func (r HDRecord) Fields() []driver.Valuer {
+func (r HDRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

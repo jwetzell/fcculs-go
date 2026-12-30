@@ -17,7 +17,7 @@ type CORecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *CORecord) FromStrings(fields []string) error {
+func (r *CORecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != COFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", COFieldCount, len(fields))
 	}
@@ -42,7 +42,7 @@ func (r *CORecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r CORecord) Fields() []driver.Valuer {
+func (r CORecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

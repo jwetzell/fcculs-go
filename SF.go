@@ -20,7 +20,7 @@ type SFRecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *SFRecord) FromStrings(fields []string) error {
+func (r *SFRecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != SFFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", SFFieldCount, len(fields))
 	}
@@ -55,7 +55,7 @@ func (r *SFRecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r SFRecord) Fields() []driver.Valuer {
+func (r SFRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

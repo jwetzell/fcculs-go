@@ -27,7 +27,7 @@ type AMRecord struct {
 	TrusteeName              sql.NullString
 }
 
-func (r *AMRecord) FromStrings(fields []string) error {
+func (r *AMRecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != AMFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", AMFieldCount, len(fields))
 	}
@@ -67,7 +67,7 @@ func (r *AMRecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r AMRecord) Fields() []driver.Valuer {
+func (r AMRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

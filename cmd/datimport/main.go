@@ -206,13 +206,13 @@ func insertULSDatabaseFile(ctx context.Context, datFile io.ReadSeeker, dbTable s
 			return 0, fmt.Errorf("failed to read record #%d: %w", recordCount+1, err)
 		}
 
-		err = ulsDatabase.FromStrings(rawFields)
+		err = ulsDatabase.FromPipeDelimited(rawFields)
 		if err != nil {
 			return 0, fmt.Errorf("failed to parse record #%d: %w", recordCount+1, err)
 		}
 
 		values := []interface{}{}
-		for _, v := range ulsDatabase.Fields() {
+		for _, v := range ulsDatabase.Values() {
 			values = append(values, v)
 		}
 

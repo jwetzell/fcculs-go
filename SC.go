@@ -18,7 +18,7 @@ type SCRecord struct {
 	StatusDate             sql.NullString
 }
 
-func (r *SCRecord) FromStrings(fields []string) error {
+func (r *SCRecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != SCFieldCount {
 		return fmt.Errorf("expected %d fields, got %d", SCFieldCount, len(fields))
 	}
@@ -47,7 +47,7 @@ func (r *SCRecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r SCRecord) Fields() []driver.Valuer {
+func (r SCRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

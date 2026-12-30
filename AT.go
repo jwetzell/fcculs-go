@@ -18,7 +18,7 @@ type ATRecord struct {
 	AttachmentActionPerformed sql.NullString
 }
 
-func (r *ATRecord) FromStrings(rawFields []string) error {
+func (r *ATRecord) FromPipeDelimited(rawFields []string) error {
 	if len(rawFields) != ATFieldCount && len(rawFields) != ATFieldCount+1 {
 		return fmt.Errorf("expected %d or %d fields, got %d", ATFieldCount, ATFieldCount+1, len(rawFields))
 	}
@@ -63,7 +63,7 @@ func (r *ATRecord) FromStrings(rawFields []string) error {
 	return nil
 }
 
-func (r *ATRecord) Fields() []driver.Valuer {
+func (r *ATRecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

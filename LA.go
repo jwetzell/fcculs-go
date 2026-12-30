@@ -17,7 +17,7 @@ type LARecord struct {
 	ActionPerformed        sql.NullString
 }
 
-func (r *LARecord) FromStrings(fields []string) error {
+func (r *LARecord) FromPipeDelimited(fields []string) error {
 	if len(fields) != 8 {
 		return fmt.Errorf("expected 8 fields, got %d", len(fields))
 	}
@@ -41,7 +41,7 @@ func (r *LARecord) FromStrings(fields []string) error {
 	return nil
 }
 
-func (r LARecord) Fields() []driver.Valuer {
+func (r LARecord) Values() []driver.Valuer {
 	return []driver.Valuer{
 		r.RecordType,
 		r.UniqueSystemIdentifier,

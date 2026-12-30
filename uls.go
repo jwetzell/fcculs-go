@@ -3,6 +3,6 @@ package uls
 import "database/sql/driver"
 
 type ULSDatabase interface {
-	FromStrings(fields []string) error
-	Fields() []driver.Valuer
+	FromPipeDelimited(fields []string) error
+	Values() []driver.Valuer
 }
