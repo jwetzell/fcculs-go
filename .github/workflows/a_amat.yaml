@@ -1,5 +1,8 @@
 name: Build weekly amateur radio applications database
-on:
+on: 
+  schedule:
+    - cron: '0 6 * * 0'
+      timezone: "America/Chicago"
   workflow_dispatch:
 
 permissions:
