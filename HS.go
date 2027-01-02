@@ -11,7 +11,7 @@ type HSRecord struct {
 	UniqueSystemIdentifier sql.NullInt64
 	ULSFileNumber          sql.NullString
 	Callsign               sql.NullString
-	LogDate                sql.NullString
+	LogDate                sql.NullTime
 	Code                   sql.NullString
 }
 
@@ -33,7 +33,10 @@ func (r *HSRecord) FromPipeDelimited(fields []string) error {
 
 	r.ULSFileNumber = fieldToString(fields[2])
 	r.Callsign = fieldToString(fields[3])
-	r.LogDate = fieldToString(fields[4])
+	r.LogDate, err = fieldToTime(fields[4])
+	if err != nil {
+		return fmt.Errorf("invalid LogDate: %v", err)
+	}
 	r.Code = fieldToString(fields[5])
 	return nil
 }

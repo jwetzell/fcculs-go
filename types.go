@@ -3,6 +3,7 @@ package uls
 import (
 	"database/sql"
 	"strconv"
+	"time"
 )
 
 func fieldToString(field string) sql.NullString {
@@ -13,6 +14,20 @@ func fieldToString(field string) sql.NullString {
 		String: field,
 		Valid:  true,
 	}
+}
+
+func fieldToTime(field string) (sql.NullTime, error) {
+	if field == "" {
+		return sql.NullTime{}, nil
+	}
+	value, err := time.Parse("01/02/2006", field)
+	if err != nil {
+		return sql.NullTime{}, err
+	}
+	return sql.NullTime{
+		Time:  value,
+		Valid: true,
+	}, nil
 }
 
 func fieldToInt64(field string) (sql.NullInt64, error) {

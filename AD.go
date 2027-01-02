@@ -16,10 +16,10 @@ type ADRecord struct {
 	ApplicationFeeExempt         sql.NullString
 	RegulatoryFeeExempt          sql.NullString
 	Source                       sql.NullString
-	RequestedExpirationDateMMDD  sql.NullString
-	ReceiptDate                  sql.NullString
+	RequestedExpirationDateMMDD  sql.NullTime
+	ReceiptDate                  sql.NullTime
 	NotificationCode             sql.NullString
-	NotificationDate             sql.NullString
+	NotificationDate             sql.NullTime
 	ExpandingAreaOrContour       sql.NullString
 	ChangeType                   sql.NullString
 	OriginalApplicationPurpose   sql.NullString
@@ -28,7 +28,7 @@ type ADRecord struct {
 	AnyAttachments               sql.NullString
 	NumberOfRequestedSIDs        sql.NullInt64
 	FeeControlNum                sql.NullString
-	DateEntered                  sql.NullString
+	DateEntered                  sql.NullTime
 	Reason                       sql.NullString
 	FrequencyCoordinationIndicat sql.NullString
 	EmergencySta                 sql.NullString
@@ -63,10 +63,19 @@ func (r *ADRecord) FromPipeDelimited(fields []string) error {
 	r.ApplicationFeeExempt = fieldToString(fields[6])
 	r.RegulatoryFeeExempt = fieldToString(fields[7])
 	r.Source = fieldToString(fields[8])
-	r.RequestedExpirationDateMMDD = fieldToString(fields[9])
-	r.ReceiptDate = fieldToString(fields[10])
+	r.RequestedExpirationDateMMDD, err = fieldToTime(fields[9])
+	if err != nil {
+		return fmt.Errorf("invalid RequestedExpirationDateMMDD: %v", err)
+	}
+	r.ReceiptDate, err = fieldToTime(fields[10])
+	if err != nil {
+		return fmt.Errorf("invalid ReceiptDate: %v", err)
+	}
 	r.NotificationCode = fieldToString(fields[11])
-	r.NotificationDate = fieldToString(fields[12])
+	r.NotificationDate, err = fieldToTime(fields[12])
+	if err != nil {
+		return fmt.Errorf("invalid NotificationDate: %v", err)
+	}
 	r.ExpandingAreaOrContour = fieldToString(fields[13])
 	r.ChangeType = fieldToString(fields[14])
 	r.OriginalApplicationPurpose = fieldToString(fields[15])
@@ -81,7 +90,10 @@ func (r *ADRecord) FromPipeDelimited(fields []string) error {
 		return fmt.Errorf("invalid NumberOfRequestedSIDs: %v", err)
 	}
 	r.FeeControlNum = fieldToString(fields[20])
-	r.DateEntered = fieldToString(fields[21])
+	r.DateEntered, err = fieldToTime(fields[21])
+	if err != nil {
+		return fmt.Errorf("invalid DateEntered: %v", err)
+	}
 	r.Reason = fieldToString(fields[22])
 	r.FrequencyCoordinationIndicat = fieldToString(fields[23])
 	r.EmergencySta = fieldToString(fields[24])

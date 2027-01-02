@@ -17,7 +17,7 @@ type SFRecord struct {
 	SequenceNumber         sql.NullInt64
 	LicFreeformCondition   sql.NullString
 	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	StatusDate             sql.NullTime
 }
 
 func (r *SFRecord) FromPipeDelimited(fields []string) error {
@@ -51,7 +51,10 @@ func (r *SFRecord) FromPipeDelimited(fields []string) error {
 
 	r.LicFreeformCondition = fieldToString(fields[8])
 	r.StatusCode = fieldToString(fields[9])
-	r.StatusDate = fieldToString(fields[10])
+	r.StatusDate, err = fieldToTime(fields[10])
+	if err != nil {
+		return fmt.Errorf("invalid StatusDate: %v", err)
+	}
 	return nil
 }
 

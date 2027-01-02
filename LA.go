@@ -12,7 +12,7 @@ type LARecord struct {
 	Callsign               sql.NullString
 	AttachmentCode         sql.NullString
 	AttachmentDesc         sql.NullString
-	AttachmentDate         sql.NullString
+	AttachmentDate         sql.NullTime
 	AttachmentFilename     sql.NullString
 	ActionPerformed        sql.NullString
 }
@@ -35,7 +35,10 @@ func (r *LARecord) FromPipeDelimited(fields []string) error {
 	r.Callsign = fieldToString(fields[2])
 	r.AttachmentCode = fieldToString(fields[3])
 	r.AttachmentDesc = fieldToString(fields[4])
-	r.AttachmentDate = fieldToString(fields[5])
+	r.AttachmentDate, err = fieldToTime(fields[5])
+	if err != nil {
+		return fmt.Errorf("invalid AttachmentDate: %v", err)
+	}
 	r.AttachmentFilename = fieldToString(fields[6])
 	r.ActionPerformed = fieldToString(fields[7])
 	return nil

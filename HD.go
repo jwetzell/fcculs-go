@@ -14,9 +14,9 @@ type HDRecord struct {
 	CallSign                  sql.NullString
 	LicenseStatus             sql.NullString
 	RadioServiceCode          sql.NullString
-	GrantDate                 sql.NullString
-	ExpiredDate               sql.NullString
-	CancellationDate          sql.NullString
+	GrantDate                 sql.NullTime
+	ExpiredDate               sql.NullTime
+	CancellationDate          sql.NullTime
 	EligibilityRuleNum        sql.NullString
 	ApplicantTypeCodeReserved sql.NullString
 	Alien                     sql.NullString
@@ -49,8 +49,8 @@ type HDRecord struct {
 	Asian                     sql.NullString
 	White                     sql.NullString
 	Ethnicity                 sql.NullString
-	EffectiveDate             sql.NullString
-	LastActionDate            sql.NullString
+	EffectiveDate             sql.NullTime
+	LastActionDate            sql.NullTime
 	AuctionId                 sql.NullInt64
 	RegStatBroadServ          sql.NullString
 	BandManager               sql.NullString
@@ -106,9 +106,18 @@ func (r *HDRecord) FromPipeDelimited(rawFields []string) error {
 	r.CallSign = fieldToString(fields[4])
 	r.LicenseStatus = fieldToString(fields[5])
 	r.RadioServiceCode = fieldToString(fields[6])
-	r.GrantDate = fieldToString(fields[7])
-	r.ExpiredDate = fieldToString(fields[8])
-	r.CancellationDate = fieldToString(fields[9])
+	r.GrantDate, err = fieldToTime(fields[7])
+	if err != nil {
+		return fmt.Errorf("invalid GrantDate: %v", err)
+	}
+	r.ExpiredDate, err = fieldToTime(fields[8])
+	if err != nil {
+		return fmt.Errorf("invalid ExpiredDate: %v", err)
+	}
+	r.CancellationDate, err = fieldToTime(fields[9])
+	if err != nil {
+		return fmt.Errorf("invalid CancellationDate: %v", err)
+	}
 	r.EligibilityRuleNum = fieldToString(fields[10])
 	r.ApplicantTypeCodeReserved = fieldToString(fields[11])
 	r.Alien = fieldToString(fields[12])
@@ -141,8 +150,14 @@ func (r *HDRecord) FromPipeDelimited(rawFields []string) error {
 	r.Asian = fieldToString(fields[39])
 	r.White = fieldToString(fields[40])
 	r.Ethnicity = fieldToString(fields[41])
-	r.EffectiveDate = fieldToString(fields[42])
-	r.LastActionDate = fieldToString(fields[43])
+	r.EffectiveDate, err = fieldToTime(fields[42])
+	if err != nil {
+		return fmt.Errorf("invalid EffectiveDate: %v", err)
+	}
+	r.LastActionDate, err = fieldToTime(fields[43])
+	if err != nil {
+		return fmt.Errorf("invalid LastActionDate: %v", err)
+	}
 	r.AuctionId, err = fieldToInt64(fields[44])
 	if err != nil {
 		return fmt.Errorf("invalid AuctionId: %v", err)

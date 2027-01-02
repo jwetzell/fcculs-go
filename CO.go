@@ -11,10 +11,10 @@ type CORecord struct {
 	UniqueSystemIdentifier sql.NullInt64
 	ULSFileNum             sql.NullString
 	Callsign               sql.NullString
-	CommentDate            sql.NullString
+	CommentDate            sql.NullTime
 	Description            sql.NullString
 	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	StatusDate             sql.NullTime
 }
 
 func (r *CORecord) FromPipeDelimited(fields []string) error {
@@ -35,10 +35,16 @@ func (r *CORecord) FromPipeDelimited(fields []string) error {
 
 	r.ULSFileNum = fieldToString(fields[2])
 	r.Callsign = fieldToString(fields[3])
-	r.CommentDate = fieldToString(fields[4])
+	r.CommentDate, err = fieldToTime(fields[4])
+	if err != nil {
+		return fmt.Errorf("invalid CommentDate: %v", err)
+	}
 	r.Description = fieldToString(fields[5])
 	r.StatusCode = fieldToString(fields[6])
-	r.StatusDate = fieldToString(fields[7])
+	r.StatusDate, err = fieldToTime(fields[7])
+	if err != nil {
+		return fmt.Errorf("invalid StatusDate: %v", err)
+	}
 	return nil
 }
 

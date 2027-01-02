@@ -33,7 +33,7 @@ type ENRecord struct {
 	ApplicantTypeCode      sql.NullString
 	ApplicantTypeOther     sql.NullString
 	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	StatusDate             sql.NullTime
 	LicCategoryCode        sql.NullString
 	LinkedLicenseId        sql.NullInt64
 	LinkedCallsign         sql.NullString
@@ -103,7 +103,10 @@ func (r *ENRecord) FromPipeDelimited(rawFields []string) error {
 	r.ApplicantTypeCode = fieldToString(fields[23])
 	r.ApplicantTypeOther = fieldToString(fields[24])
 	r.StatusCode = fieldToString(fields[25])
-	r.StatusDate = fieldToString(fields[26])
+	r.StatusDate, err = fieldToTime(fields[26])
+	if err != nil {
+		return fmt.Errorf("invalid StatusDate: %v", err)
+	}
 	r.LicCategoryCode = fieldToString(fields[27])
 
 	r.LinkedLicenseId, err = fieldToInt64(fields[28])

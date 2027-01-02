@@ -15,7 +15,7 @@ type SCRecord struct {
 	SpecialConditionType   sql.NullString
 	SpecialConditionCode   sql.NullInt64
 	StatusCode             sql.NullString
-	StatusDate             sql.NullString
+	StatusDate             sql.NullTime
 }
 
 func (r *SCRecord) FromPipeDelimited(fields []string) error {
@@ -43,7 +43,10 @@ func (r *SCRecord) FromPipeDelimited(fields []string) error {
 		return fmt.Errorf("invalid SpecialConditionCode: %v", err)
 	}
 	r.StatusCode = fieldToString(fields[7])
-	r.StatusDate = fieldToString(fields[8])
+	r.StatusDate, err = fieldToTime(fields[8])
+	if err != nil {
+		return fmt.Errorf("invalid StatusDate: %v", err)
+	}
 	return nil
 }
 

@@ -13,7 +13,7 @@ type ATRecord struct {
 	EBFNumber                 sql.NullString
 	AttachmentCode            sql.NullString
 	AttachmentDescription     sql.NullString
-	AttachmentDate            sql.NullString
+	AttachmentDate            sql.NullTime
 	AttachmentFileName        sql.NullString
 	AttachmentActionPerformed sql.NullString
 }
@@ -57,7 +57,10 @@ func (r *ATRecord) FromPipeDelimited(rawFields []string) error {
 	r.EBFNumber = fieldToString(fields[3])
 	r.AttachmentCode = fieldToString(fields[4])
 	r.AttachmentDescription = fieldToString(fields[5])
-	r.AttachmentDate = fieldToString(fields[6])
+	r.AttachmentDate, err = fieldToTime(fields[6])
+	if err != nil {
+		return fmt.Errorf("invalid AttachmentDate: %v", err)
+	}
 	r.AttachmentFileName = fieldToString(fields[7])
 	r.AttachmentActionPerformed = fieldToString(fields[8])
 	return nil
